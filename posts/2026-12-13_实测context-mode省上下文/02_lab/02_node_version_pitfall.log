@@ -1,0 +1,18 @@
+=== TEST 1: Node v20.11.1 ===
+file:///Users/ze/.t3/projects/x/posts/2026-12-13_%E5%AE%9E%E6%B5%8Bcontext-mode%E7%9C%81%E4%B8%8A%E4%B8%8B%E6%96%87/02_lab/node_modules/context-mode/cli.mjs:2103
+import { styleText } from "node:util";
+         ^^^^^^^^^
+SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'
+    at ModuleJob._instantiate (node:internal/modules/esm/module_job:132:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:214:5)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:329:24)
+    at async loadESM (node:internal/process/esm_loader:28:7)
+    at async handleMainPromise (node:internal/modules/run_main:113:12)
+
+Node.js v20.11.1
+=== TEST 2: Node v22.16.0 ===
+2.2.18
+=== TEST 3: Homebrew Node v23.11.0 ===
+2.2.18
+=== TEST 3b: Homebrew Node v23.11.0 doctor ===
+context-mode: Context Mode needs Node 24.15.0 or newer; you have v23.11.0. Fix: nvm install 24, or install it from https://nodejs.org.

@@ -1,0 +1,17 @@
+{
+  "series": "X · 90天手搓公开实验",
+  "totalDays": 90,
+  "posts": [
+    {
+      "id": "2026-12-13_实测context-mode省上下文",
+      "folder": "posts/2026-12-13_实测context-mode省上下文",
+      "day": 3,
+      "date": "2026-12-13",
+      "shortTitle": "实测context-mode省上下文",
+      "articleTitle": "实测 3.8 万星插件 Context Mode：我把 1.04MB 数据压成 209B，Coding Agent 终于不半小时失忆了（附踩坑与全平台教程）",
+      "category": "ai-lab",
+      "status": "polished",
+      "xUrl": ""
+    }
+  ]
+}

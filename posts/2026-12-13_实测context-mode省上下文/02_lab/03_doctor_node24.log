@@ -1,0 +1,81 @@
+=== Node version ===
+v24.24.0
+=== context-mode --help ===
+Usage: context-mode <command> [options]
+
+Commands:
+  setup                       Find your agents, show the plan, apply it, verify each agent
+  doctor                      Check every agent; changes nothing
+  upgrade                     Install the newest context-mode from npm, then repair each agent
+  server [--agent <id>]       Run the MCP server on stdio (alias: mcp)
+  hook --agent <id>           Run one hook call: JSON on stdin, answer on stdout
+  hook <platform> <event>     Old form of hook; still works, run context-mode setup to update it
+
+Options:
+  -h, --help                  Show this help (context-mode <command> --help for a command)
+  -v, --version               Show the version
+
+Exit codes:
+  0    success
+  1    a check or step failed
+  2    usage error (unknown command, option or agent; an answer is needed but there is no TTY)
+  130  stopped with Ctrl-C (the agent in progress is rolled back)
+
+Examples:
+  context-mode setup
+  context-mode doctor --agents codex
+  context-mode server --agent codex
+=== context-mode doctor ===
+AGENT         STATUS  DETAIL
+claude-code   FAIL    not set up, run context-mode setup; bin: /Users/ze/.nvm/versions/node/v20.11.1/bin/claude
+codex         FAIL    not set up, run context-mode setup
+gemini        SKIPPED gemini not on PATH
+FAIL claude-code: not set up, run context-mode setup. Fix: context-mode setup --agents claude-code
+FAIL codex: not set up, run context-mode setup. Fix: context-mode setup --agents codex
+To report it: gh issue create --repo mksglu/context-mode --title "doctor FAIL: claude-code, codex (cb082df8e040)" --label bug --body-file "<report>"
+=== package.json bin/exports ===
+{
+  "bin": {
+    "context-mode": "cli.mjs"
+  },
+  "bugs": {
+    "url": "https://github.com/mksglu/context-mode/issues"
+  },
+  "description": "Context window saver for 11 coding agents. Local and free: sandboxed code execution, FTS5 search, session continuity.",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "exports": {
+    ".": "./opencode/plugin.js",
+    "./server": "./opencode/plugin.js"
+  },
+  "files": [
+    ".claude-plugin",
+    ".codex-plugin",
+    ".zcode-plugin",
+    "LICENSE",
+    "README.md",
+    "SHA256SUMS",
+    "cli.mjs",
+    "codex",
+    "copilot",
+    "fixtures",
+    "gemini-extension.json",
+    "hook.mjs",
+    "hooks",
+    "omp",
+    "opencode",
+    "pi",
+    "qwen-extension.json",
+    "run.mjs",
+    "search.mjs",
+    "server.mjs",
+    "skills"
+  ],
+  "homepage": "https://github.com/mksglu/context-mode#readme",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "qwen-code",
+    "copilot-cli",

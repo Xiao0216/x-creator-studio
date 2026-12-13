@@ -1,0 +1,36 @@
+{
+  "name": "x-creator-studio",
+  "version": "2.0.0",
+  "type": "module",
+  "license": "MIT",
+  "author": "Hush-Ai (@Jinshen0716)",
+  "description": "Zero-dependency local Obsidian-Glass workbench for X (Twitter) long-form creators: Topic Radar, Hands-on Lab Archiving, De-AI Pipeline, 5:2 Cover & Table PNG Renderer, X Analytics CSV Attribution, Rich-Text X Article Copy Studio, and Daily Interaction Circle Generator.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Xiao0216/x-creator-studio.git"
+  },
+  "keywords": [
+    "twitter",
+    "x-article",
+    "creator-tools",
+    "content-pipeline",
+    "interaction-circle",
+    "de-ai",
+    "analytics",
+    "workbench",
+    "zero-dependency"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "workbench": "node workbench/server.mjs",
+    "fetch-topics": "node scripts/fetch_topics.mjs",
+    "fetch-circle": "node scripts/fetch_circle.mjs",
+    "new-post": "node scripts/new_post.mjs",
+    "analyze-csv": "node scripts/analyze_csv.mjs",
+    "render-cover": "node scripts/render_cover.mjs",
+    "render-tables": "node scripts/render_tables.mjs",
+    "build-bundle": "node scripts/build_bundle.mjs"
+  }
+}

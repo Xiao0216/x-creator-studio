@@ -1,0 +1,7 @@
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'context-mode@2.2.18',
+npm warn EBADENGINE   required: { node: '>=24.15.0' },
+npm warn EBADENGINE   current: { node: 'v20.11.1', npm: '10.8.1' }
+npm warn EBADENGINE }
+
+added 1 package in 1s

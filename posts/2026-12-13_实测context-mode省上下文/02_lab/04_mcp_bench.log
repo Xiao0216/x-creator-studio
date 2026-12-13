@@ -1,0 +1,139 @@
+=== 1. 准备真实公开测试数据集 ===
+  • photos_5000.json: 1,039,898 bytes
+  • Linux_2k.log:     216,485 bytes
+  • README.md:        55,096 bytes
+
+=== 2. 启动本地 context-mode MCP Server (Node v24.24.0) ===
+  • MCP 握手成功，暴露 9 个工具: ctx_execute, ctx_batch, ctx_index, ctx_search, ctx_resume, ctx_stats, ctx_doctor, ctx_upgrade, ctx_purge
+
+=== 3. 实测场景 1：ctx_execute 沙盒分析 5,000 条 JSON API 数据 ===
+  Raw: 1,039,898 B -> Context: 209 B | Saved: 99.98% | Time: 68 ms
+  Output:
+exit 0 · 194 B
+{
+  "totalRecords": 5000,
+  "longestId": 653,
+  "longestLen": 86,
+  "longestTitle": "temporibus commodi et fugit doloremque reprehenderit exercitationem necessitatibus aut",
+  "estCount": 892
+}
+
+=== 4. 实测场景 2：ctx_execute 沙盒分析 2,000 行 Linux 系统日志 ===
+  Raw: 216,485 B -> Context: 238 B | Saved: 99.89% | Time: 48 ms
+  Output:
+exit 0 · 223 B
+{
+  "totalLines": 2000,
+  "authFailures": 490,
+  "top3Hosts": [
+    [
+      "150.183.249.110",
+      80
+    ],
+    [
+      "n219076184117.netvigator.com",
+      23
+    ],
+    [
+      "207.243.167.114",
+      23
+    ]
+  ]
+}
+
+=== 5. 实测场景 3：ctx_index 建 SQLite FTS5 索引 + ctx_search 精准召回 ===
+  Index: 21 ms (163 B) | Search: 7 ms (7066 B)
+  Raw README: 55,096 B -> Index+Search Context: 7,229 B | Saved: 86.88%
+  Index Output:
+Indexed 1 source(s), 24 chunk(s) from s3. Label: context-mode-readme (file: posts/2026-12-13_实测context-mode省上下文/02_lab/datasets/context_mode_readme.md)
+  Search Output (preview):
+Query "zero telemetry network calls":
+context-mode-readme #1: - **Runs on your machine.** The hooks, the sandbox and search run as local processes next to your agent.
+- **The plugin keeps your data on your machine.** Every index lives in `~/.context-mode`: one `context.db` per project.
+- **Zero telemetry.** The plugin keeps all usage data on your machine. [Security and privacy](#security-and-privacy) lists each network call it makes.
+- **Works offline after install.** Sandbox runs, file indexing and search use local SQLite and your own runtimes.
+- **Code Mode.** The agent writes a short script
+
+=== 5b. 实测场景 3b：命令直接刷屏 216 KB 原始日志时，ctx_execute 自动拦截压缩 ===
+  Raw stdout: 216,485 B -> Context: 1,679 B | Saved: 99.22% | Time: 25 ms
+  Output (preview):
+exit 0 · 216485 B
+14:41:59 combo kernel: Transparent bridge - 0000:00:1e.0
+Jul 27 14:41:59 combo kernel: PCI: Using IRQ router PIIX/ICH [8086/2410] at 0000:00:1f.0
+Jul 27 14:41:59 combo kernel: apm: BIOS version 1.2 Flags 0x03 (Driver version 1.16ac)
+Jul 27 14:41:59 combo kernel: audit: initializing netlink socket (disabled)
+Jul 27 14:41:54 combo sysctl: kernel.core_uses_pid = 1 
+Jul 27 14:41:59 combo hcid[1690]: HCI daemon ver 2.4 started
+Jul 27 14:41:59 combo bluetooth: hcid startup succeeded
+Jul 27 14:41:59 combo kernel: audit(1122475266.4294965305:0): initialized
+Jul 27 14:41:54 combo netw
+
+=== 6. 实测场景 4：调用 ctx_stats 输出官方原生压缩报告 ===
+ctx_stats: 96.6% kept out all-time, 96.6% this session.
+
+```text
+context-mode stats
+────────────────────────────────────────────────────────────────────────────────
+
+This session · 5 calls · <1m active
+  265.6 KB became 9.1 KB: 256.5 KB kept out (96.6%)
+  Without context-mode |████████████████████████████████████████|   265.6 KB
+  With context-mode    |█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|     9.1 KB
+  about 66K tokens kept out, 33% of a 200K window
+  (at 4 bytes per token; a Claude context window is 200K tokens)
+
+Last 7 days of use · 2026-12-07 to 2026-12-13
+  12-13 ███████████████████████████████████████▓▓▓▓▓▓▓▓▓   256.5 KB
+  █ sandbox run  ▓ index + search  ▒ hook sent to sandbox  ░ hook cut down
+
+By scope
+  Scope                  Calls       Made       Sent   Kept out       %
+  session                    5   265.6 KB     9.1 KB   256.5 KB   96.6% ████████
+  project (all-time)         5   265.6 KB     9.1 KB   256.5 KB   96.6% ████████
+
+By tool (this project)
+  Tool                   Calls       Made       Sent   Kept out       %
+  ctx_execute                3   211.8 KB     2.1 KB   209.7 KB   99.0% ████████
+  ctx_index + search         2    53.8 KB     7.1 KB    46.7 KB   86.9% ██
+
+Largest single outputs (made → sent to the chat)
+  ctx_execute             211.4 KB →      1.6 KB
+  ctx_index                53.8 KB →       163 B
+  ctx_execute                223 B →       238 B
+
+By agent (this project)
+  Agent                  Calls       Made       Sent   Kept out       %
+  claude-code                5   265.6 KB     9.1 KB   256.5 KB   96.6% ████████
+
+Kept in the session journal
+  Journal                Session  Project
+  Content indexed              1        1  █████
+  File edits                   0        0
+  Issues kept                  0        0
+  Your decisions               0        0
+  Other tool calls             4        4  ████████████████████
+  Your prompts                 0        0
+
+  ctx_resume brings back your last task, files changed and open issues
+  after a compact or a restart; ctx_search finds indexed content by words.
+
+  Index and search     4 sources · 79 chunks · 263.6 KB · 1 ctx_search call
+  Database file        1.6 MB
+  Sessions             1 · agents 1 · active days 1
+
+https://contextmode.ai/?utm_source=ctx_stats&utm_medium=stats&utm_content=footer
+github.com/mksglu/context-mode
+```
+
+| Scope | Produced | Returned | Saved | Reduction % |
+|---|---|---|---|---|
+| session | 271998 B | 9355 B | 262643 B | 96.6 |
+| project | 271998 B | 9355 B | 262643 B | 96.6 |
+| all-time | 271998 B | 9355 B | 262643 B | 96.6 |
+| agent claude-code | 271998 B | 9355 B | 262643 B | 96.6 |
+
+=== 7. 本地磁盘产物（~/.context-mode） ===
+  • ~/.context-mode/.context-mode/projects/7ead52b97f1c9a3d/context.db (1,667,072 bytes)
+  • ~/.context-mode/.context-mode/projects/7ead52b97f1c9a3d/context.db-shm (32,768 bytes)
+  • ~/.context-mode/.context-mode/projects/7ead52b97f1c9a3d/context.db-wal (1,388,472 bytes)
+  • ~/.context-mode/.context-mode/projects/7ead52b97f1c9a3d/owners/b845f61a-fb21-47f4-9354-18a4beb6c1db.pid (5 bytes)

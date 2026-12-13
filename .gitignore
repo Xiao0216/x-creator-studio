@@ -1,0 +1,24 @@
+# macOS / OS
+.DS_Store
+Thumbs.db
+
+# Dependencies & sandbox artifacts
+node_modules/
+posts/*/02_lab/node_modules/
+posts/*/02_lab/sandbox_home/
+posts/*/02_lab/datasets/
+posts/*/03_assets/00_cover_bg.png
+
+# User private analytics CSVs & generated cache
+data/analytics/*.csv
+!data/analytics/sample_template.csv
+data/analytics/latest_report.json
+data/analytics/latest_report.md
+
+# Dynamic topic cache & avatar/export caches
+data/topics/latest.json
+data/topics/latest.md
+data/circle/avatars/
+data/circle/exports/
+data/circle/20*.json
+!data/circle/interactions.json

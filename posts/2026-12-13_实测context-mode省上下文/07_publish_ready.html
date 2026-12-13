@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>X 长文一键发布台 · 实测 3.8 万星插件 Context Mode：我把 1.04MB 数据压成 209B，Coding Agent 终于不半小时失忆了（附踩坑与全平台教程）</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --panel: #131a2a;
+    --panel2: #192238;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #eef2ff;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --green: #10b981;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "PingFang SC", -apple-system, sans-serif; line-height: 1.65; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .tag { display: inline-block; background: rgba(59,130,246,0.18); color: #93c5fd; border: 1px solid rgba(59,130,246,0.4); padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+  .card h2 { font-size: 16px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+  .btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.green { background: var(--green); }
+  .btn.ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+  textarea, input[type=text] { width: 100%; background: #0d1322; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 14px; line-height: 1.6; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tab { padding: 4px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); cursor: pointer; }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .preview { background: #0e1424; border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; }
+  .preview h2, .preview h3 { color: #fff; margin-top: 24px; }
+  .preview a { color: #60a5fa; }
+  .preview pre { background: #070b14; padding: 14px; border-radius: 10px; overflow-x: auto; border: 1px solid var(--border); }
+  .preview blockquote { border-left: 3px solid var(--accent); margin: 14px 0; padding: 6px 14px; color: #cbd5e1; background: rgba(59,130,246,0.08); border-radius: 0 8px 8px 0; }
+  .asset-slot, .table-slot { margin: 16px 0; padding: 14px; border: 1px dashed rgba(96,165,250,0.45); border-radius: 10px; background: rgba(59,130,246,0.06); }
+  .asset-slot img { max-width: 100%; border-radius: 8px; margin-top: 10px; display: block; }
+  .asset-badge { font-size: 12px; font-weight: 700; color: #93c5fd; }
+  .asset-list { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+  .asset-list li { padding: 8px 10px; background: var(--panel2); border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .seg-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: #10b981; color: #052e16; font-weight: 700; padding: 10px 18px; border-radius: 10px; opacity: 0; pointer-events: none; transition: 0.2s; }
+  .toast.show { opacity: 1; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  th { background: rgba(59,130,246,0.2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <span class="tag">𝕏 90天手搓公开实验 · Day 3/90</span>
+      <h1 style="margin:8px 0 0;font-size:22px;">实测 3.8 万星插件 Context Mode：我把 1.04MB 数据压成 209B，Coding Agent 终于不半小时失忆了（附踩坑与全平台教程）</h1>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn" onclick="copyText(DATA.articleTitle, '长文标题已复制')">一键复制标题</button>
+      <button class="btn green" onclick="copyRich(DATA.xHtml, DATA.plainText, 'X 长文富文本正文已复制！直接去 X Article 粘贴')">一键复制 X 长文富文本</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2><span>1. 外层引流主推文（3版钩子）</span><button class="btn" onclick="copyTeaser()">复制</button></h2>
+        <div class="tabs" id="teaserTabs"></div>
+        <textarea id="teaserBox" rows="6"></textarea>
+        <div id="teaserCount" style="font-size:12px;color:var(--muted);margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <h2><span>2. 配图顺序清单（03_assets）</span></h2>
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">X Article 粘贴富文本后，按顺序拖入对应图片即可：</p>
+        <ul class="asset-list" id="assetList"></ul>
+      </div>
+
+      <div class="card">
+        <h2><span>3. 评论区 1 楼自评</span><button class="btn ghost" onclick="copyText(document.getElementById('replyBox').value, '评论区自评已复制')">复制</button></h2>
+        <textarea id="replyBox" rows="3">补充下项目开源地址：https://github.com/mksglu/context-mode （免费本地插件，不用买付费 Gateway）。装完跑测试如果遇到 Node 版本或 Windows Git Bash 报错，直接评论区甩截图我帮你看！明天 Day 4 想看我手搓实测什么项目也可以点题。</textarea>
+      </div>
+
+      <div class="card">
+        <h2><span>4. 次日切片二次引流短推</span><button class="btn ghost" onclick="copyText(document.getElementById('clipBox').value, '次日切片短推已复制')">复制</button></h2>
+        <textarea id="clipBox" rows="3">昨天实测 context-mode 时最让我意外的一个细节：装包时 npm 居然不报错，结果 Node 20 一跑直接炸 styleText，Node 23 能打版本号却被 doctor 拦死，硬卡 Node &gt;=24.15.0（附图）。想给 Claude Code / Codex 省 99% 上下文的，完整实测和安装命令看我昨天发的那篇长文。</textarea>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>
+          <span>X Article 富文本预览（支持整体复制 / 按配图分段复制）</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn ghost" onclick="toggleMode()">切换分段复制视图</button>
+            <button class="btn green" onclick="copyRich(DATA.xHtml, DATA.plainText, '富文本已复制，直接 Ctrl/Cmd+V 粘进 X Article')">复制整篇富文本</button>
+          </div>
+        </h2>
+        <div id="fullView" class="preview"><p>用 Claude Code 或 Codex 写代码，最让人抓狂的瞬间大概都一样：刚开对话时聪明得像架构师，跑了两轮测试、拉了几段接口返回，半小时不到它就开始胡改文件、忘掉你刚才定好的规矩。</p>
+<p>问题大多出在工具输出太能刷屏了。一次 <code>vitest</code> 报错、一个接口返回几千条 JSON、或者让它去抓一篇官方文档，几百 KB 原始文本直接怼进 200K 上下文窗口。窗口一挤满，后面要么疯狂烧额度，要么触发自动 Compact 压缩直接失忆。</p>
+<p>今天是 <strong>X 90 天手搓公开实验 Day 3/90</strong>。我盯上了 GitHub Trending 上冲到 <strong>38,618 Star、110 万 npm 下载</strong> 的本地插件 <a href="https://github.com/mksglu/context-mode" rel="noopener noreferrer">mksglu/context-mode</a>。官方说能砍掉 99% 的工具输出上下文，而且本地免费、零遥测，支持 Claude Code、Codex、Gemini CLI、OpenCode、VS Code 等 11 个主流编码 Agent。</p>
+<p>光看 README 里的跑分图没意思(毕竟官方 Demo 哪个不漂亮)，我直接在我自己这台 Mac 上把它装起来，直连它的 MCP Server 跑了 4 组真实公开数据。这篇不画饼，后面出现的每一个字节数、毫秒数和报错，全都来自我本机 <code>02_lab/</code> 跑出来的真实日志。</p>
+<p>看完这篇，你能直接带走：</p>
+<ul><li>用一张图看懂它怎么把 1MB 垃圾日志拦在上下文外面</li><li>一个 README 提了但上手极容易翻车的 <strong>Node 版本暗坑</strong>（我连踩了 Node 20 和 Node 23 两个版本的雷）</li><li>4 个开发高频场景的本机实测数据（1.04MB 压到 209B，耗时 68ms）</li><li>Claude Code / Codex / Gemini CLI / OpenCode 的复制粘贴级安装命令</li><li>官方原生 <code>ctx_stats</code> 报告里一个我自己实测才发现的小盲区</li></ul>
+<h3>第一部分：它怎么省下上下文？一张图看明白</h3>
+<p>以前我们让 Agent 查日志、拉 API、读文档，属于「裸奔直塞」：工具吐多少字，对话窗口就吃多少字。</p>
+<p><code>context-mode</code> 在 Agent 和工具之间插了一层本地隔离沙盒 + SQLite FTS5 全文检索引擎。所有索引文件都存在你本机的 <code>~/.context-mode/projects/&lt;hash&gt;/context.db</code> 里，不往云端传数据。</p>
+<figure class="asset-slot"><div class="asset-badge">配图 #1 · 02_architecture_flow.png</div><img src="03_assets/02_architecture_flow.png" alt="Context Mode 本地机制与传统直塞上下文对比" onerror="this.style.display='none'"/><figcaption>Context Mode 本地机制与传统直塞上下文对比</figcaption></figure>
+<p>具体干两件事：</p>
+<ol><li><strong>Code Mode（<code>ctx_execute</code>）</strong>：与其把 1MB JSON 全喂给大模型去数数，不如让 Agent 在本地沙盒里写 10 行脚本直接跑完，只把最后 <code>console.log</code> 出来的几百字节结论送回对话框。</li><li><strong>自动拦截 + FTS5 按需检索（<code>ctx_index</code> / <code>ctx_search</code>）</strong>：就算命令不小心直接刷屏了几百 KB 日志，插件也会把原始输出截留在本地 SQLite 数据库里，只给模型看精简片段；模型真想查某行报错，再按关键词秒查出来。</li></ol>
+<h3>第二部分：上手第一脚就踩坑——Node 24 硬门槛</h3>
+<p>装这个插件前，先劝所有前端老哥一句：<strong>别信 <code>npm install</code> 没报错就觉得装好了</strong>。(我本来觉得自己是老前端了装个包还能翻车？结果真翻了)</p>
+<p>我这台 Mac 默认切的是 nvm 的 <code>Node v20.11.1</code>。跑 <code>npm install context-mode</code> 时，终端只飘了一行黄色的 <code>EBADENGINE</code> 警告，1 秒钟居然直接装完了 <code>context-mode@2.2.18</code>。</p>
+<p>结果顺手敲了一句 <code>context-mode --version</code>，直接红屏炸掉：</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code>SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'</code></pre></div>
+<p>我想着那换高版本呗，顺手切到 Homebrew 里装的 <code>Node v23.11.0</code>。这次再跑 <code>--version</code>，稳稳打印出了 <code>2.2.18</code>。我刚松一口气，接着跑 <code>context-mode doctor</code> 检查环境，直接被官方脚本一脚踹了回来：</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code>context-mode: Context Mode needs Node 24.15.0 or newer; you have v23.11.0.
+Fix: nvm install 24, or install it from https://nodejs.org.</code></pre></div>
+<figure class="asset-slot"><div class="asset-badge">配图 #2 · 01_node_pitfall.png</div><img src="03_assets/01_node_pitfall.png" alt="本机真实终端记录：Node 20 报错、Node 23 被 doctor 拦截、升级 Node 24.24.0 跑通" onerror="this.style.display='none'"/><figcaption>本机真实终端记录：Node 20 报错、Node 23 被 doctor 拦截、升级 Node 24.24.0 跑通</figcaption></figure>
+<p>原因很简单，它底层重度依赖 Node 24 里的原生能力（包括内置 SQLite 支持和新的 <code>node:util</code> 接口），所以硬卡了 <code>&gt;=24.15.0</code>。</p>
+<p>如果你电脑上还是 Node 18/20/22，第一步别折腾别的，直接拉一个 Node 24：</p>
+<div class="code-wrap"><div class="code-lang">bash</div><pre><code>nvm install 24
+node -v
+# 我本机实测版本：v24.24.0</code></pre></div>
+<p>装完 Node 24 之后，再拉起 <code>context-mode server --agent claude-code</code>，MCP 握手立刻通过，完整暴露出全部 9 个本地工具：<code>ctx_execute</code>、<code>ctx_batch</code>、<code>ctx_index</code>、<code>ctx_search</code>、<code>ctx_resume</code>、<code>ctx_stats</code>、<code>ctx_doctor</code>、<code>ctx_upgrade</code>、<code>ctx_purge</code>。</p>
+<h3>第三部分：4 个真实场景本机硬核跑分</h3>
+<p>为了不靠猜，我写了个纯 Node MCP 客户端脚本，在隔离目录里通过标准 stdio 协议直连 <code>context-mode@2.2.18</code>，喂给它 3 份公开真实数据：</p>
+<ul><li><strong>5,000 条真实 JSON 接口数据</strong>：<code>jsonplaceholder.typicode.com/photos</code>（原始 <strong>1,039,898 B</strong>，约 1.04 MB）</li><li><strong>2,000 行真实 Linux 系统日志</strong>：<code>loghub</code> 的 <code>Linux_2k.log</code>（原始 <strong>216,485 B</strong>）</li><li><strong>一整份完整长文档</strong>：<code>context-mode</code> 自己的 <code>README.md</code>（原始 <strong>55,096 B</strong>）</li></ul>
+<p>直接看实测跑出来的对比表（实测时间：2026-12-13，Apple Silicon Mac + Node v24.24.0）：</p>
+<div class="table-slot"><div class="asset-badge">表格卡片 #3 · table_01.png</div><table><thead><tr><th>实测场景</th><th>调用工具</th><th>原始数据大小</th><th>实际进上下文</th><th>节省比例</th><th>本机耗时</th></tr></thead><tbody><tr><td>分析 5,000 条 JSON 找最长标题与关键词计数</td><td><code>ctx_execute</code> (Code Mode)</td><td>1,039,898 B</td><td>209 B</td><td>99.98%</td><td>68 ms</td></tr><tr><td>排查 2,000 行 Linux 日志认证失败与 Top3 IP</td><td><code>ctx_execute</code> (Code Mode)</td><td>216,485 B</td><td>238 B</td><td>99.89%</td><td>48 ms</td></tr><tr><td>直接 <code>cat</code> 刷屏 216KB 原始日志触发自动拦截</td><td><code>ctx_execute</code> (自动截断+FTS5)</td><td>216,485 B</td><td>1,679 B</td><td>99.22%</td><td>25 ms</td></tr><tr><td>55KB 长文档建 SQLite 索引 + 双关键词检索</td><td><code>ctx_index</code> + <code>ctx_search</code></td><td>55,096 B</td><td>7,229 B</td><td>86.88%</td><td>21ms + 7ms</td></tr></tbody></table></div>
+<p>下面是终端跑出来的原始结果截图：</p>
+<figure class="asset-slot"><div class="asset-badge">配图 #4 · 03_bench_terminal.png</div><img src="03_assets/03_bench_terminal.png" alt="本机直连 context-mode MCP Server 跑 4 大场景真实终端输出" onerror="this.style.display='none'"/><figcaption>本机直连 context-mode MCP Server 跑 4 大场景真实终端输出</figcaption></figure>
+<p>有几个细节我觉得比数字本身更有说服力：</p>
+<ul><li><strong>速度和准确度都没缩水</strong>：1.04MB 的 5,000 条 JSON，沙盒只用了 <strong>68 毫秒</strong>，精准算出了最长标题是 <code>id=653</code>（86 字符）、含 <code>&quot;est&quot;</code> 的共 <code>892</code> 条；2,000 行系统日志只用 <strong>48 毫秒</strong>，数出 <code>490</code> 次 <code>authentication failure</code> 和排第一的攻击来源 <code>150.183.249.110</code>（80 次）。</li><li><strong>真正救急的是场景 3</strong>：现实写代码时，你很难保证 Agent 每次都乖乖写过滤脚本，有时候它就是会直接跑一个疯狂刷屏的命令。实测直接 <code>cat</code> 吐出 216KB 日志时，<code>ctx_execute</code> <strong>25 毫秒</strong> 自动拦截并压成了 <strong>1,679 B</strong>，同时把完整日志自动写进本地 SQLite FTS5，后面想查哪行直接 <code>ctx_search</code>。</li><li><strong>磁盘占用极轻</strong>：跑完上面全部 4 组测试，我去翻了隔离目录里的 <code>~/.context-mode</code>，本地落盘的 <code>context.db</code> 一共只有 <strong>1.6 MB</strong>（1,667,072 bytes）。</li></ul>
+<p>紧接着我直接调了插件自带的 <code>ctx_stats</code> 工具，它原汁原味吐出了这张本机统计单：</p>
+<figure class="asset-slot"><div class="asset-badge">配图 #5 · 04_ctx_stats_report.png</div><img src="03_assets/04_ctx_stats_report.png" alt="ctx_stats 官方原生会话压缩统计报告截图" onerror="this.style.display='none'"/><figcaption>ctx_stats 官方原生会话压缩统计报告截图</figcaption></figure>
+<p>这一轮 5 次调用，面板记录把 <strong>265.6 KB 压成了 9.1 KB</strong>，直接拦掉了 <strong>96.6%</strong> 的冗余输出——按官方 4 字节/Token 的口径估算，光这几步就替 200K 上下文窗口省下了 <strong>约 66K tokens</strong>（整整占了窗口的 <strong>33%</strong>）。</p>
+<h3>第四部分：从零手把手安装（按你的主力 Agent 抄作业）</h3>
+<p>确认 <code>node -v</code> 已经是 <code>24.15.0</code> 及以上后，按你平时用的工具挑对应命令直接跑：</p>
+<h4>1. Claude Code（最省事）</h4>
+<div class="code-wrap"><div class="code-lang">bash</div><pre><code>claude plugin marketplace add mksglu/context-mode
+claude plugin install context-mode@context-mode
+# 检查是否生效
+claude plugin list</code></pre></div>
+<p>装好之后，在对话里直接发 <code>/ctx-stats</code> 就能看到和上面一样的省流报告。</p>
+<h4>2. Codex</h4>
+<div class="code-wrap"><div class="code-lang">bash</div><pre><code>codex plugin marketplace add mksglu/context-mode
+codex plugin add context-mode@context-mode
+npm i -g context-mode
+context-mode setup --agents codex
+# 检查 MCP 状态
+codex mcp list</code></pre></div>
+<p>Codex 里查看统计的命令是 <code>$ctx-stats</code>。</p>
+<h4>3. Gemini CLI / OpenCode / VS Code (Copilot)</h4>
+<div class="code-wrap"><div class="code-lang">bash</div><pre><code># Gemini CLI
+gemini extensions install https://github.com/mksglu/context-mode
+
+# OpenCode
+opencode plugin add context-mode
+
+# VS Code (Copilot) / Copilot CLI / Kiro 通用方式
+npm i -g context-mode
+context-mode setup --agents vscode
+context-mode doctor --agents vscode</code></pre></div>
+<h4>4. 装完怎么立刻测它有没有真起作用？</h4>
+<p>直接给你的 Agent 甩下面这句测试提示词（公开数据，不用配任何 Key）：</p>
+<div class="code-wrap"><div class="code-lang">text</div><pre><code>Fetch https://jsonplaceholder.typicode.com/photos. Which photo has the longest title (give its id and title), and how many photos have a title that contains the word &quot;est&quot;?</code></pre></div>
+<p>跑完立刻发 <code>/ctx-stats</code>（Codex 发 <code>$ctx-stats</code>，Gemini CLI 发 <code>Call ctx_stats and show me the report.</code>），只要看到结果是 <code>id: 653</code>、<code>892</code> 条并且上下文压缩率飙到 95%+，就说明你的本地沙盒已经跑通了。</p>
+<h3>第五部分：实测坦诚说两句缺点与避坑</h3>
+<p>既然是公开实测，不能只夸好的，跑完今天这套实验有 3 个点必须提前跟大家交底：</p>
+<ol><li><strong><code>ctx_stats</code> 统计口径有个小盲区</strong>：如果你自己留意了上面的数据会发现，我场景 1 读了 1.04MB 文件，但 <code>ctx_stats</code> 汇总里的 <code>Made</code> 只有 265.6KB。我去扒了输出才搞明白——当脚本自己用 <code>fs.readFileSync</code> 读大文件并只 <code>console.log</code> 200B 结论时，<code>ctx_stats</code> 只统计「沙盒 stdout 产出 vs 送回上下文」，所以会把那次记成 <code>0%</code>；真正命令大段刷屏或走 <code>ctx_index</code> 才会计进面板。实际省下的 Token 比面板显示得还要多(算是反向虚标了)。</li><li><strong>别拿它指望解决所有问题</strong>：它只负责管住「工具输出和长文档检索」不污染上下文。如果你一次需求本身没说清楚，或者代码库结构本来就一团乱麻，省再多 Token 该返工还是得返工。</li><li><strong>分清本地免费版和官方云服务</strong>：开源的 Context Mode 插件是<strong>永久免费、纯本地离线</strong>的；作者另外做了一个叫 Context Mode Gateway 的付费托管服务（做跨会话记忆）。个人日常写代码，只用 GitHub 上这个免费本地插件就完全够了，没必要一上来就氪金。</li></ol>
+<hr/>
+<blockquote><p>实测说明：所有测试均于 2026-12-13 在本地 Mac（Node v24.24.0 + <code>context-mode@2.2.18</code>）离线沙盒实跑完成，原始日志与测试脚本 <code>bench_mcp.mjs</code> 已归档。</p></blockquote>
+<p><strong>Day 3/90 打卡完成。</strong> 如果你平时用 Claude Code / Codex 经常被上下文塞爆或者额度掉得肉疼，花 3 分钟升级 Node 24 装上试一把，体感差别挺明显的。大家装的过程中要是遇到别的奇怪报错(比如 Windows Git Bash 路径坑)，评论区直接甩截图，我帮你一起看；下一期 Day 4 想看我手搓实测什么开源项目，也可以留言点题。</p></div>
+        <div id="segView" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script>
+const DATA = {"meta":{"id":"2026-12-13_实测context-mode省上下文","folder":"posts/2026-12-13_实测context-mode省上下文","day":3,"totalDays":90,"date":"2026-12-13","shortTitle":"实测context-mode省上下文","articleTitle":"实测 3.8 万星插件 Context Mode：我把 1.04MB 数据压成 209B，Coding Agent 终于不半小时失忆了（附踩坑与全平台教程）","category":"ai-lab","hookType":"hands-on-proof","sourceUrl":"https://github.com/mksglu/context-mode","status":"polished","cover":{"seriesTop":"X · 90天手搓公开实验","mainTitle":"省掉99%上下文","subEn":"CONTEXT-MODE LOCAL BENCHMARK","subZh":"3.8万星神插件 · 本地实测把 1.04MB 数据压到 209B","footerEn":"LOCAL WORKBENCH BENCHMARK | DAY 3 OF 90"},"teasers":["Claude Code / Codex 聊半小时就开始失忆、胡改代码，真不是模型突然变傻了。\n\n今天 Day 3/90，我把 GitHub 3.8 万星的免费本地插件 context-mode 拉到本机硬测了一遍：\n• 1.04MB JSON → 压到 209B（68ms，省 99.98%）\n• 216KB 系统日志刷屏 → 自动拦成 1.6KB（25ms）\n• 顺手帮你们提前踩了 Node 20/23 两个必炸的暗坑\n\n完整实测截图、避坑记录和 11 个 Agent 的安装命令全整理好了 👇","别再让测试日志和接口 JSON 活生生撑爆你的 200K 上下文窗口了。\n\n刚在本地实测完 3.8 万星神插件 context-mode（免费、本地 SQLite、零遥测），5 次调用直接挡掉 96.6% 的垃圾输出，估算省下 66K Tokens。\n\n但我一上手就连踩两个 Node 版本坑（装包不报错运行直接炸）……把实测数据、排坑截图和一键安装教程写成长文了，建议先收藏 👇","Day 3/90 手搓公开实验：实测 3.8 万星、110 万下载的 context-mode 到底是不是吹牛？\n\n不搬官方图，我直连本地 MCP Server 跑了 4 组真实数据，最高压掉 99.98% 字节，还扒出它统计面板里一个反向虚标的小盲区。\n\n全平台安装命令 + 验证提示词都在这篇长文里 👇"],"selfReply":"补充下项目开源地址：https://github.com/mksglu/context-mode （免费本地插件，不用买付费 Gateway）。装完跑测试如果遇到 Node 版本或 Windows Git Bash 报错，直接评论区甩截图我帮你看！明天 Day 4 想看我手搓实测什么项目也可以点题。","nextDayClip":"昨天实测 context-mode 时最让我意外的一个细节：装包时 npm 居然不报错，结果 Node 20 一跑直接炸 styleText，Node 23 能打版本号却被 doctor 拦死，硬卡 Node >=24.15.0（附图）。想给 Claude Code / Codex 省 99% 上下文的，完整实测和安装命令看我昨天发的那篇长文。","publishedAt":"","xUrl":"","xPostId":"","createdAt":"2026-12-13T15:47:30.000Z"},"articleTitle":"实测 3.8 万星插件 Context Mode：我把 1.04MB 数据压成 209B，Coding Agent 终于不半小时失忆了（附踩坑与全平台教程）","xHtml":"<p>用 Claude Code 或 Codex 写代码，最让人抓狂的瞬间大概都一样：刚开对话时聪明得像架构师，跑了两轮测试、拉了几段接口返回，半小时不到它就开始胡改文件、忘掉你刚才定好的规矩。</p>\n<p>问题大多出在工具输出太能刷屏了。一次 <code>vitest</code> 报错、一个接口返回几千条 JSON、或者让它去抓一篇官方文档，几百 KB 原始文本直接怼进 200K 上下文窗口。窗口一挤满，后面要么疯狂烧额度，要么触发自动 Compact 压缩直接失忆。</p>\n<p>今天是 <strong>X 90 天手搓公开实验 Day 3/90</strong>。我盯上了 GitHub Trending 上冲到 <strong>38,618 Star、110 万 npm 下载</strong> 的本地插件 <a href=\"https://github.com/mksglu/context-mode\" rel=\"noopener noreferrer\">mksglu/context-mode</a>。官方说能砍掉 99% 的工具输出上下文，而且本地免费、零遥测，支持 Claude Code、Codex、Gemini CLI、OpenCode、VS Code 等 11 个主流编码 Agent。</p>\n<p>光看 README 里的跑分图没意思(毕竟官方 Demo 哪个不漂亮)，我直接在我自己这台 Mac 上把它装起来，直连它的 MCP Server 跑了 4 组真实公开数据。这篇不画饼，后面出现的每一个字节数、毫秒数和报错，全都来自我本机 <code>02_lab/</code> 跑出来的真实日志。</p>\n<p>看完这篇，你能直接带走：</p>\n<ul><li>用一张图看懂它怎么把 1MB 垃圾日志拦在上下文外面</li><li>一个 README 提了但上手极容易翻车的 <strong>Node 版本暗坑</strong>（我连踩了 Node 20 和 Node 23 两个版本的雷）</li><li>4 个开发高频场景的本机实测数据（1.04MB 压到 209B，耗时 68ms）</li><li>Claude Code / Codex / Gemini CLI / OpenCode 的复制粘贴级安装命令</li><li>官方原生 <code>ctx_stats</code> 报告里一个我自己实测才发现的小盲区</li></ul>\n<h1>第一部分：它怎么省下上下文？一张图看明白</h1>\n<p>以前我们让 Agent 查日志、拉 API、读文档，属于「裸奔直塞」：工具吐多少字，对话窗口就吃多少字。</p>\n<p><code>context-mode</code> 在 Agent 和工具之间插了一层本地隔离沙盒 + SQLite FTS5 全文检索引擎。所有索引文件都存在你本机的 <code>~/.context-mode/projects/&lt;hash&gt;/context.db</code> 里，不往云端传数据。</p>\n<p><strong>【在此插入第 1 张配图：02_architecture_flow.png — Context Mode 本地机制与传统直塞上下文对比】</strong></p>\n<p>具体干两件事：</p>\n<ol><li><strong>Code Mode（<code>ctx_execute</code>）</strong>：与其把 1MB JSON 全喂给大模型去数数，不如让 Agent 在本地沙盒里写 10 行脚本直接跑完，只把最后 <code>console.log</code> 出来的几百字节结论送回对话框。</li><li><strong>自动拦截 + FTS5 按需检索（<code>ctx_index</code> / <code>ctx_search</code>）</strong>：就算命令不小心直接刷屏了几百 KB 日志，插件也会把原始输出截留在本地 SQLite 数据库里，只给模型看精简片段；模型真想查某行报错，再按关键词秒查出来。</li></ol>\n<h1>第二部分：上手第一脚就踩坑——Node 24 硬门槛</h1>\n<p>装这个插件前，先劝所有前端老哥一句：<strong>别信 <code>npm install</code> 没报错就觉得装好了</strong>。(我本来觉得自己是老前端了装个包还能翻车？结果真翻了)</p>\n<p>我这台 Mac 默认切的是 nvm 的 <code>Node v20.11.1</code>。跑 <code>npm install context-mode</code> 时，终端只飘了一行黄色的 <code>EBADENGINE</code> 警告，1 秒钟居然直接装完了 <code>context-mode@2.2.18</code>。</p>\n<p>结果顺手敲了一句 <code>context-mode --version</code>，直接红屏炸掉：</p>\n<pre><code>SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'</code></pre>\n<p>我想着那换高版本呗，顺手切到 Homebrew 里装的 <code>Node v23.11.0</code>。这次再跑 <code>--version</code>，稳稳打印出了 <code>2.2.18</code>。我刚松一口气，接着跑 <code>context-mode doctor</code> 检查环境，直接被官方脚本一脚踹了回来：</p>\n<pre><code>context-mode: Context Mode needs Node 24.15.0 or newer; you have v23.11.0.\nFix: nvm install 24, or install it from https://nodejs.org.</code></pre>\n<p><strong>【在此插入第 2 张配图：01_node_pitfall.png — 本机真实终端记录：Node 20 报错、Node 23 被 doctor 拦截、升级 Node 24.24.0 跑通】</strong></p>\n<p>原因很简单，它底层重度依赖 Node 24 里的原生能力（包括内置 SQLite 支持和新的 <code>node:util</code> 接口），所以硬卡了 <code>&gt;=24.15.0</code>。</p>\n<p>如果你电脑上还是 Node 18/20/22，第一步别折腾别的，直接拉一个 Node 24：</p>\n<pre><code>nvm install 24\nnode -v\n# 我本机实测版本：v24.24.0</code></pre>\n<p>装完 Node 24 之后，再拉起 <code>context-mode server --agent claude-code</code>，MCP 握手立刻通过，完整暴露出全部 9 个本地工具：<code>ctx_execute</code>、<code>ctx_batch</code>、<code>ctx_index</code>、<code>ctx_search</code>、<code>ctx_resume</code>、<code>ctx_stats</code>、<code>ctx_doctor</code>、<code>ctx_upgrade</code>、<code>ctx_purge</code>。</p>\n<h1>第三部分：4 个真实场景本机硬核跑分</h1>\n<p>为了不靠猜，我写了个纯 Node MCP 客户端脚本，在隔离目录里通过标准 stdio 协议直连 <code>context-mode@2.2.18</code>，喂给它 3 份公开真实数据：</p>\n<ul><li><strong>5,000 条真实 JSON 接口数据</strong>：<code>jsonplaceholder.typicode.com/photos</code>（原始 <strong>1,039,898 B</strong>，约 1.04 MB）</li><li><strong>2,000 行真实 Linux 系统日志</strong>：<code>loghub</code> 的 <code>Linux_2k.log</code>（原始 <strong>216,485 B</strong>）</li><li><strong>一整份完整长文档</strong>：<code>context-mode</code> 自己的 <code>README.md</code>（原始 <strong>55,096 B</strong>）</li></ul>\n<p>直接看实测跑出来的对比表（实测时间：2026-12-13，Apple Silicon Mac + Node v24.24.0）：</p>\n<p><strong>【在此插入表格配图：table_01.png（X 长文不支持原生表格，已转高清图）】</strong></p>\n<p>下面是终端跑出来的原始结果截图：</p>\n<p><strong>【在此插入第 4 张配图：03_bench_terminal.png — 本机直连 context-mode MCP Server 跑 4 大场景真实终端输出】</strong></p>\n<p>有几个细节我觉得比数字本身更有说服力：</p>\n<ul><li><strong>速度和准确度都没缩水</strong>：1.04MB 的 5,000 条 JSON，沙盒只用了 <strong>68 毫秒</strong>，精准算出了最长标题是 <code>id=653</code>（86 字符）、含 <code>&quot;est&quot;</code> 的共 <code>892</code> 条；2,000 行系统日志只用 <strong>48 毫秒</strong>，数出 <code>490</code> 次 <code>authentication failure</code> 和排第一的攻击来源 <code>150.183.249.110</code>（80 次）。</li><li><strong>真正救急的是场景 3</strong>：现实写代码时，你很难保证 Agent 每次都乖乖写过滤脚本，有时候它就是会直接跑一个疯狂刷屏的命令。实测直接 <code>cat</code> 吐出 216KB 日志时，<code>ctx_execute</code> <strong>25 毫秒</strong> 自动拦截并压成了 <strong>1,679 B</strong>，同时把完整日志自动写进本地 SQLite FTS5，后面想查哪行直接 <code>ctx_search</code>。</li><li><strong>磁盘占用极轻</strong>：跑完上面全部 4 组测试，我去翻了隔离目录里的 <code>~/.context-mode</code>，本地落盘的 <code>context.db</code> 一共只有 <strong>1.6 MB</strong>（1,667,072 bytes）。</li></ul>\n<p>紧接着我直接调了插件自带的 <code>ctx_stats</code> 工具，它原汁原味吐出了这张本机统计单：</p>\n<p><strong>【在此插入第 5 张配图：04_ctx_stats_report.png — ctx_stats 官方原生会话压缩统计报告截图】</strong></p>\n<p>这一轮 5 次调用，面板记录把 <strong>265.6 KB 压成了 9.1 KB</strong>，直接拦掉了 <strong>96.6%</strong> 的冗余输出——按官方 4 字节/Token 的口径估算，光这几步就替 200K 上下文窗口省下了 <strong>约 66K tokens</strong>（整整占了窗口的 <strong>33%</strong>）。</p>\n<h1>第四部分：从零手把手安装（按你的主力 Agent 抄作业）</h1>\n<p>确认 <code>node -v</code> 已经是 <code>24.15.0</code> 及以上后，按你平时用的工具挑对应命令直接跑：</p>\n<h2>1. Claude Code（最省事）</h2>\n<pre><code>claude plugin marketplace add mksglu/context-mode\nclaude plugin install context-mode@context-mode\n# 检查是否生效\nclaude plugin list</code></pre>\n<p>装好之后，在对话里直接发 <code>/ctx-stats</code> 就能看到和上面一样的省流报告。</p>\n<h2>2. Codex</h2>\n<pre><code>codex plugin marketplace add mksglu/context-mode\ncodex plugin add context-mode@context-mode\nnpm i -g context-mode\ncontext-mode setup --agents codex\n# 检查 MCP 状态\ncodex mcp list</code></pre>\n<p>Codex 里查看统计的命令是 <code>$ctx-stats</code>。</p>\n<h2>3. Gemini CLI / OpenCode / VS Code (Copilot)</h2>\n<pre><code># Gemini CLI\ngemini extensions install https://github.com/mksglu/context-mode\n\n# OpenCode\nopencode plugin add context-mode\n\n# VS Code (Copilot) / Copilot CLI / Kiro 通用方式\nnpm i -g context-mode\ncontext-mode setup --agents vscode\ncontext-mode doctor --agents vscode</code></pre>\n<h2>4. 装完怎么立刻测它有没有真起作用？</h2>\n<p>直接给你的 Agent 甩下面这句测试提示词（公开数据，不用配任何 Key）：</p>\n<pre><code>Fetch https://jsonplaceholder.typicode.com/photos. Which photo has the longest title (give its id and title), and how many photos have a title that contains the word &quot;est&quot;?</code></pre>\n<p>跑完立刻发 <code>/ctx-stats</code>（Codex 发 <code>$ctx-stats</code>，Gemini CLI 发 <code>Call ctx_stats and show me the report.</code>），只要看到结果是 <code>id: 653</code>、<code>892</code> 条并且上下文压缩率飙到 95%+，就说明你的本地沙盒已经跑通了。</p>\n<h1>第五部分：实测坦诚说两句缺点与避坑</h1>\n<p>既然是公开实测，不能只夸好的，跑完今天这套实验有 3 个点必须提前跟大家交底：</p>\n<ol><li><strong><code>ctx_stats</code> 统计口径有个小盲区</strong>：如果你自己留意了上面的数据会发现，我场景 1 读了 1.04MB 文件，但 <code>ctx_stats</code> 汇总里的 <code>Made</code> 只有 265.6KB。我去扒了输出才搞明白——当脚本自己用 <code>fs.readFileSync</code> 读大文件并只 <code>console.log</code> 200B 结论时，<code>ctx_stats</code> 只统计「沙盒 stdout 产出 vs 送回上下文」，所以会把那次记成 <code>0%</code>；真正命令大段刷屏或走 <code>ctx_index</code> 才会计进面板。实际省下的 Token 比面板显示得还要多(算是反向虚标了)。</li><li><strong>别拿它指望解决所有问题</strong>：它只负责管住「工具输出和长文档检索」不污染上下文。如果你一次需求本身没说清楚，或者代码库结构本来就一团乱麻，省再多 Token 该返工还是得返工。</li><li><strong>分清本地免费版和官方云服务</strong>：开源的 Context Mode 插件是<strong>永久免费、纯本地离线</strong>的；作者另外做了一个叫 Context Mode Gateway 的付费托管服务（做跨会话记忆）。个人日常写代码，只用 GitHub 上这个免费本地插件就完全够了，没必要一上来就氪金。</li></ol>\n<blockquote><p>实测说明：所有测试均于 2026-12-13 在本地 Mac（Node v24.24.0 + <code>context-mode@2.2.18</code>）离线沙盒实跑完成，原始日志与测试脚本 <code>bench_mcp.mjs</code> 已归档。</p></blockquote>\n<p><strong>Day 3/90 打卡完成。</strong> 如果你平时用 Claude Code / Codex 经常被上下文塞爆或者额度掉得肉疼，花 3 分钟升级 Node 24 装上试一把，体感差别挺明显的。大家装的过程中要是遇到别的奇怪报错(比如 Windows Git Bash 路径坑)，评论区直接甩截图，我帮你一起看；下一期 Day 4 想看我手搓实测什么开源项目，也可以留言点题。</p>","plainText":"用 Claude Code 或 Codex 写代码，最让人抓狂的瞬间大概都一样：刚开对话时聪明得像架构师，跑了两轮测试、拉了几段接口返回，半小时不到它就开始胡改文件、忘掉你刚才定好的规矩。\n\n问题大多出在工具输出太能刷屏了。一次 `vitest` 报错、一个接口返回几千条 JSON、或者让它去抓一篇官方文档，几百 KB 原始文本直接怼进 200K 上下文窗口。窗口一挤满，后面要么疯狂烧额度，要么触发自动 Compact 压缩直接失忆。\n\n今天是 **X 90 天手搓公开实验 Day 3/90**。我盯上了 GitHub Trending 上冲到 **38,618 Star、110 万 npm 下载** 的本地插件 [mksglu/context-mode](https://github.com/mksglu/context-mode)。官方说能砍掉 99% 的工具输出上下文，而且本地免费、零遥测，支持 Claude Code、Codex、Gemini CLI、OpenCode、VS Code 等 11 个主流编码 Agent。\n\n光看 README 里的跑分图没意思(毕竟官方 Demo 哪个不漂亮)，我直接在我自己这台 Mac 上把它装起来，直连它的 MCP Server 跑了 4 组真实公开数据。这篇不画饼，后面出现的每一个字节数、毫秒数和报错，全都来自我本机 `02_lab/` 跑出来的真实日志。\n\n看完这篇，你能直接带走：\n\n• 用一张图看懂它怎么把 1MB 垃圾日志拦在上下文外面\n• 一个 README 提了但上手极容易翻车的 **Node 版本暗坑**（我连踩了 Node 20 和 Node 23 两个版本的雷）\n• 4 个开发高频场景的本机实测数据（1.04MB 压到 209B，耗时 68ms）\n• Claude Code / Codex / Gemini CLI / OpenCode 的复制粘贴级安装命令\n• 官方原生 `ctx_stats` 报告里一个我自己实测才发现的小盲区\n\n第一部分：它怎么省下上下文？一张图看明白\n\n以前我们让 Agent 查日志、拉 API、读文档，属于「裸奔直塞」：工具吐多少字，对话窗口就吃多少字。\n\n`context-mode` 在 Agent 和工具之间插了一层本地隔离沙盒 + SQLite FTS5 全文检索引擎。所有索引文件都存在你本机的 `~/.context-mode/projects/<hash>/context.db` 里，不往云端传数据。\n\n【在此插入第 1 张配图：02_architecture_flow.png — Context Mode 本地机制与传统直塞上下文对比】\n\n具体干两件事：\n\n1. **Code Mode（`ctx_execute`）**：与其把 1MB JSON 全喂给大模型去数数，不如让 Agent 在本地沙盒里写 10 行脚本直接跑完，只把最后 `console.log` 出来的几百字节结论送回对话框。\n2. **自动拦截 + FTS5 按需检索（`ctx_index` / `ctx_search`）**：就算命令不小心直接刷屏了几百 KB 日志，插件也会把原始输出截留在本地 SQLite 数据库里，只给模型看精简片段；模型真想查某行报错，再按关键词秒查出来。\n\n第二部分：上手第一脚就踩坑——Node 24 硬门槛\n\n装这个插件前，先劝所有前端老哥一句：**别信 `npm install` 没报错就觉得装好了**。(我本来觉得自己是老前端了装个包还能翻车？结果真翻了)\n\n我这台 Mac 默认切的是 nvm 的 `Node v20.11.1`。跑 `npm install context-mode` 时，终端只飘了一行黄色的 `EBADENGINE` 警告，1 秒钟居然直接装完了 `context-mode@2.2.18`。\n\n结果顺手敲了一句 `context-mode --version`，直接红屏炸掉：\n\nSyntaxError: The requested module 'node:util' does not provide an export named 'styleText'\n\n我想着那换高版本呗，顺手切到 Homebrew 里装的 `Node v23.11.0`。这次再跑 `--version`，稳稳打印出了 `2.2.18`。我刚松一口气，接着跑 `context-mode doctor` 检查环境，直接被官方脚本一脚踹了回来：\n\ncontext-mode: Context Mode needs Node 24.15.0 or newer; you have v23.11.0.\nFix: nvm install 24, or install it from https://nodejs.org.\n\n【在此插入第 2 张配图：01_node_pitfall.png — 本机真实终端记录：Node 20 报错、Node 23 被 doctor 拦截、升级 Node 24.24.0 跑通】\n\n原因很简单，它底层重度依赖 Node 24 里的原生能力（包括内置 SQLite 支持和新的 `node:util` 接口），所以硬卡了 `>=24.15.0`。\n\n如果你电脑上还是 Node 18/20/22，第一步别折腾别的，直接拉一个 Node 24：\n\nnvm install 24\nnode -v\n# 我本机实测版本：v24.24.0\n\n装完 Node 24 之后，再拉起 `context-mode server --agent claude-code`，MCP 握手立刻通过，完整暴露出全部 9 个本地工具：`ctx_execute`、`ctx_batch`、`ctx_index`、`ctx_search`、`ctx_resume`、`ctx_stats`、`ctx_doctor`、`ctx_upgrade`、`ctx_purge`。\n\n第三部分：4 个真实场景本机硬核跑分\n\n为了不靠猜，我写了个纯 Node MCP 客户端脚本，在隔离目录里通过标准 stdio 协议直连 `context-mode@2.2.18`，喂给它 3 份公开真实数据：\n\n• **5,000 条真实 JSON 接口数据**：`jsonplaceholder.typicode.com/photos`（原始 **1,039,898 B**，约 1.04 MB）\n• **2,000 行真实 Linux 系统日志**：`loghub` 的 `Linux_2k.log`（原始 **216,485 B**）\n• **一整份完整长文档**：`context-mode` 自己的 `README.md`（原始 **55,096 B**）\n\n直接看实测跑出来的对比表（实测时间：2026-12-13，Apple Silicon Mac + Node v24.24.0）：\n\n【在此插入表格配图：table_01.png（X 长文不支持原生表格，已转高清图）】\n\n下面是终端跑出来的原始结果截图：\n\n【在此插入第 4 张配图：03_bench_terminal.png — 本机直连 context-mode MCP Server 跑 4 大场景真实终端输出】\n\n有几个细节我觉得比数字本身更有说服力：\n\n• **速度和准确度都没缩水**：1.04MB 的 5,000 条 JSON，沙盒只用了 **68 毫秒**，精准算出了最长标题是 `id=653`（86 字符）、含 `\"est\"` 的共 `892` 条；2,000 行系统日志只用 **48 毫秒**，数出 `490` 次 `authentication failure` 和排第一的攻击来源 `150.183.249.110`（80 次）。\n• **真正救急的是场景 3**：现实写代码时，你很难保证 Agent 每次都乖乖写过滤脚本，有时候它就是会直接跑一个疯狂刷屏的命令。实测直接 `cat` 吐出 216KB 日志时，`ctx_execute` **25 毫秒** 自动拦截并压成了 **1,679 B**，同时把完整日志自动写进本地 SQLite FTS5，后面想查哪行直接 `ctx_search`。\n• **磁盘占用极轻**：跑完上面全部 4 组测试，我去翻了隔离目录里的 `~/.context-mode`，本地落盘的 `context.db` 一共只有 **1.6 MB**（1,667,072 bytes）。\n\n紧接着我直接调了插件自带的 `ctx_stats` 工具，它原汁原味吐出了这张本机统计单：\n\n【在此插入第 5 张配图：04_ctx_stats_report.png — ctx_stats 官方原生会话压缩统计报告截图】\n\n这一轮 5 次调用，面板记录把 **265.6 KB 压成了 9.1 KB**，直接拦掉了 **96.6%** 的冗余输出——按官方 4 字节/Token 的口径估算，光这几步就替 200K 上下文窗口省下了 **约 66K tokens**（整整占了窗口的 **33%**）。\n\n第四部分：从零手把手安装（按你的主力 Agent 抄作业）\n\n确认 `node -v` 已经是 `24.15.0` 及以上后，按你平时用的工具挑对应命令直接跑：\n\n1. Claude Code（最省事）\n\nclaude plugin marketplace add mksglu/context-mode\nclaude plugin install context-mode@context-mode\n# 检查是否生效\nclaude plugin list\n\n装好之后，在对话里直接发 `/ctx-stats` 就能看到和上面一样的省流报告。\n\n2. Codex\n\ncodex plugin marketplace add mksglu/context-mode\ncodex plugin add context-mode@context-mode\nnpm i -g context-mode\ncontext-mode setup --agents codex\n# 检查 MCP 状态\ncodex mcp list\n\nCodex 里查看统计的命令是 `$ctx-stats`。\n\n3. Gemini CLI / OpenCode / VS Code (Copilot)\n\n# Gemini CLI\ngemini extensions install https://github.com/mksglu/context-mode\n\n# OpenCode\nopencode plugin add context-mode\n\n# VS Code (Copilot) / Copilot CLI / Kiro 通用方式\nnpm i -g context-mode\ncontext-mode setup --agents vscode\ncontext-mode doctor --agents vscode\n\n4. 装完怎么立刻测它有没有真起作用？\n\n直接给你的 Agent 甩下面这句测试提示词（公开数据，不用配任何 Key）：\n\nFetch https://jsonplaceholder.typicode.com/photos. Which photo has the longest title (give its id and title), and how many photos have a title that contains the word \"est\"?\n\n跑完立刻发 `/ctx-stats`（Codex 发 `$ctx-stats`，Gemini CLI 发 `Call ctx_stats and show me the report.`），只要看到结果是 `id: 653`、`892` 条并且上下文压缩率飙到 95%+，就说明你的本地沙盒已经跑通了。\n\n第五部分：实测坦诚说两句缺点与避坑\n\n既然是公开实测，不能只夸好的，跑完今天这套实验有 3 个点必须提前跟大家交底：\n\n1. **`ctx_stats` 统计口径有个小盲区**：如果你自己留意了上面的数据会发现，我场景 1 读了 1.04MB 文件，但 `ctx_stats` 汇总里的 `Made` 只有 265.6KB。我去扒了输出才搞明白——当脚本自己用 `fs.readFileSync` 读大文件并只 `console.log` 200B 结论时，`ctx_stats` 只统计「沙盒 stdout 产出 vs 送回上下文」，所以会把那次记成 `0%`；真正命令大段刷屏或走 `ctx_index` 才会计进面板。实际省下的 Token 比面板显示得还要多(算是反向虚标了)。\n2. **别拿它指望解决所有问题**：它只负责管住「工具输出和长文档检索」不污染上下文。如果你一次需求本身没说清楚，或者代码库结构本来就一团乱麻，省再多 Token 该返工还是得返工。\n3. **分清本地免费版和官方云服务**：开源的 Context Mode 插件是**永久免费、纯本地离线**的；作者另外做了一个叫 Context Mode Gateway 的付费托管服务（做跨会话记忆）。个人日常写代码，只用 GitHub 上这个免费本地插件就完全够了，没必要一上来就氪金。\n\n「实测说明：所有测试均于 2026-12-13 在本地 Mac（Node v24.24.0 + `context-mode@2.2.18`）离线沙盒实跑完成，原始日志与测试脚本 `bench_mcp.mjs` 已归档。」\n\n**Day 3/90 打卡完成。** 如果你平时用 Claude Code / Codex 经常被上下文塞爆或者额度掉得肉疼，花 3 分钟升级 Node 24 装上试一把，体感差别挺明显的。大家装的过程中要是遇到别的奇怪报错(比如 Windows Git Bash 路径坑)，评论区直接甩截图，我帮你一起看；下一期 Day 4 想看我手搓实测什么开源项目，也可以留言点题。","segments":[{"index":1,"xHtml":"<p>用 Claude Code 或 Codex 写代码，最让人抓狂的瞬间大概都一样：刚开对话时聪明得像架构师，跑了两轮测试、拉了几段接口返回，半小时不到它就开始胡改文件、忘掉你刚才定好的规矩。</p>\n<p>问题大多出在工具输出太能刷屏了。一次 <code>vitest</code> 报错、一个接口返回几千条 JSON、或者让它去抓一篇官方文档，几百 KB 原始文本直接怼进 200K 上下文窗口。窗口一挤满，后面要么疯狂烧额度，要么触发自动 Compact 压缩直接失忆。</p>\n<p>今天是 <strong>X 90 天手搓公开实验 Day 3/90</strong>。我盯上了 GitHub Trending 上冲到 <strong>38,618 Star、110 万 npm 下载</strong> 的本地插件 <a href=\"https://github.com/mksglu/context-mode\" rel=\"noopener noreferrer\">mksglu/context-mode</a>。官方说能砍掉 99% 的工具输出上下文，而且本地免费、零遥测，支持 Claude Code、Codex、Gemini CLI、OpenCode、VS Code 等 11 个主流编码 Agent。</p>\n<p>光看 README 里的跑分图没意思(毕竟官方 Demo 哪个不漂亮)，我直接在我自己这台 Mac 上把它装起来，直连它的 MCP Server 跑了 4 组真实公开数据。这篇不画饼，后面出现的每一个字节数、毫秒数和报错，全都来自我本机 <code>02_lab/</code> 跑出来的真实日志。</p>\n<p>看完这篇，你能直接带走：</p>\n<ul><li>用一张图看懂它怎么把 1MB 垃圾日志拦在上下文外面</li><li>一个 README 提了但上手极容易翻车的 <strong>Node 版本暗坑</strong>（我连踩了 Node 20 和 Node 23 两个版本的雷）</li><li>4 个开发高频场景的本机实测数据（1.04MB 压到 209B，耗时 68ms）</li><li>Claude Code / Codex / Gemini CLI / OpenCode 的复制粘贴级安装命令</li><li>官方原生 <code>ctx_stats</code> 报告里一个我自己实测才发现的小盲区</li></ul>\n<h1>第一部分：它怎么省下上下文？一张图看明白</h1>\n<p>以前我们让 Agent 查日志、拉 API、读文档，属于「裸奔直塞」：工具吐多少字，对话窗口就吃多少字。</p>\n<p><code>context-mode</code> 在 Agent 和工具之间插了一层本地隔离沙盒 + SQLite FTS5 全文检索引擎。所有索引文件都存在你本机的 <code>~/.context-mode/projects/&lt;hash&gt;/context.db</code> 里，不往云端传数据。</p>","plainText":"用 Claude Code 或 Codex 写代码，最让人抓狂的瞬间大概都一样：刚开对话时聪明得像架构师，跑了两轮测试、拉了几段接口返回，半小时不到它就开始胡改文件、忘掉你刚才定好的规矩。\n\n问题大多出在工具输出太能刷屏了。一次 `vitest` 报错、一个接口返回几千条 JSON、或者让它去抓一篇官方文档，几百 KB 原始文本直接怼进 200K 上下文窗口。窗口一挤满，后面要么疯狂烧额度，要么触发自动 Compact 压缩直接失忆。\n\n今天是 **X 90 天手搓公开实验 Day 3/90**。我盯上了 GitHub Trending 上冲到 **38,618 Star、110 万 npm 下载** 的本地插件 [mksglu/context-mode](https://github.com/mksglu/context-mode)。官方说能砍掉 99% 的工具输出上下文，而且本地免费、零遥测，支持 Claude Code、Codex、Gemini CLI、OpenCode、VS Code 等 11 个主流编码 Agent。\n\n光看 README 里的跑分图没意思(毕竟官方 Demo 哪个不漂亮)，我直接在我自己这台 Mac 上把它装起来，直连它的 MCP Server 跑了 4 组真实公开数据。这篇不画饼，后面出现的每一个字节数、毫秒数和报错，全都来自我本机 `02_lab/` 跑出来的真实日志。\n\n看完这篇，你能直接带走：\n\n• 用一张图看懂它怎么把 1MB 垃圾日志拦在上下文外面\n• 一个 README 提了但上手极容易翻车的 **Node 版本暗坑**（我连踩了 Node 20 和 Node 23 两个版本的雷）\n• 4 个开发高频场景的本机实测数据（1.04MB 压到 209B，耗时 68ms）\n• Claude Code / Codex / Gemini CLI / OpenCode 的复制粘贴级安装命令\n• 官方原生 `ctx_stats` 报告里一个我自己实测才发现的小盲区\n\n第一部分：它怎么省下上下文？一张图看明白\n\n以前我们让 Agent 查日志、拉 API、读文档，属于「裸奔直塞」：工具吐多少字，对话窗口就吃多少字。\n\n`context-mode` 在 Agent 和工具之间插了一层本地隔离沙盒 + SQLite FTS5 全文检索引擎。所有索引文件都存在你本机的 `~/.context-mode/projects/<hash>/context.db` 里，不往云端传数据。","followedByAsset":{"order":1,"type":"image","alt":"Context Mode 本地机制与传统直塞上下文对比","src":"03_assets/02_architecture_flow.png","filename":"02_architecture_flow.png"}},{"index":2,"xHtml":"<p>具体干两件事：</p>\n<ol><li><strong>Code Mode（<code>ctx_execute</code>）</strong>：与其把 1MB JSON 全喂给大模型去数数，不如让 Agent 在本地沙盒里写 10 行脚本直接跑完，只把最后 <code>console.log</code> 出来的几百字节结论送回对话框。</li><li><strong>自动拦截 + FTS5 按需检索（<code>ctx_index</code> / <code>ctx_search</code>）</strong>：就算命令不小心直接刷屏了几百 KB 日志，插件也会把原始输出截留在本地 SQLite 数据库里，只给模型看精简片段；模型真想查某行报错，再按关键词秒查出来。</li></ol>\n<h1>第二部分：上手第一脚就踩坑——Node 24 硬门槛</h1>\n<p>装这个插件前，先劝所有前端老哥一句：<strong>别信 <code>npm install</code> 没报错就觉得装好了</strong>。(我本来觉得自己是老前端了装个包还能翻车？结果真翻了)</p>\n<p>我这台 Mac 默认切的是 nvm 的 <code>Node v20.11.1</code>。跑 <code>npm install context-mode</code> 时，终端只飘了一行黄色的 <code>EBADENGINE</code> 警告，1 秒钟居然直接装完了 <code>context-mode@2.2.18</code>。</p>\n<p>结果顺手敲了一句 <code>context-mode --version</code>，直接红屏炸掉：</p>\n<pre><code>SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'</code></pre>\n<p>我想着那换高版本呗，顺手切到 Homebrew 里装的 <code>Node v23.11.0</code>。这次再跑 <code>--version</code>，稳稳打印出了 <code>2.2.18</code>。我刚松一口气，接着跑 <code>context-mode doctor</code> 检查环境，直接被官方脚本一脚踹了回来：</p>\n<pre><code>context-mode: Context Mode needs Node 24.15.0 or newer; you have v23.11.0.\nFix: nvm install 24, or install it from https://nodejs.org.</code></pre>","plainText":"具体干两件事：\n\n1. **Code Mode（`ctx_execute`）**：与其把 1MB JSON 全喂给大模型去数数，不如让 Agent 在本地沙盒里写 10 行脚本直接跑完，只把最后 `console.log` 出来的几百字节结论送回对话框。\n2. **自动拦截 + FTS5 按需检索（`ctx_index` / `ctx_search`）**：就算命令不小心直接刷屏了几百 KB 日志，插件也会把原始输出截留在本地 SQLite 数据库里，只给模型看精简片段；模型真想查某行报错，再按关键词秒查出来。\n\n第二部分：上手第一脚就踩坑——Node 24 硬门槛\n\n装这个插件前，先劝所有前端老哥一句：**别信 `npm install` 没报错就觉得装好了**。(我本来觉得自己是老前端了装个包还能翻车？结果真翻了)\n\n我这台 Mac 默认切的是 nvm 的 `Node v20.11.1`。跑 `npm install context-mode` 时，终端只飘了一行黄色的 `EBADENGINE` 警告，1 秒钟居然直接装完了 `context-mode@2.2.18`。\n\n结果顺手敲了一句 `context-mode --version`，直接红屏炸掉：\n\nSyntaxError: The requested module 'node:util' does not provide an export named 'styleText'\n\n我想着那换高版本呗，顺手切到 Homebrew 里装的 `Node v23.11.0`。这次再跑 `--version`，稳稳打印出了 `2.2.18`。我刚松一口气，接着跑 `context-mode doctor` 检查环境，直接被官方脚本一脚踹了回来：\n\ncontext-mode: Context Mode needs Node 24.15.0 or newer; you have v23.11.0.\nFix: nvm install 24, or install it from https://nodejs.org.","followedByAsset":{"order":2,"type":"image","alt":"本机真实终端记录：Node 20 报错、Node 23 被 doctor 拦截、升级 Node 24.24.0 跑通","src":"03_assets/01_node_pitfall.png","filename":"01_node_pitfall.png"}},{"index":3,"xHtml":"<p>原因很简单，它底层重度依赖 Node 24 里的原生能力（包括内置 SQLite 支持和新的 <code>node:util</code> 接口），所以硬卡了 <code>&gt;=24.15.0</code>。</p>\n<p>如果你电脑上还是 Node 18/20/22，第一步别折腾别的，直接拉一个 Node 24：</p>\n<pre><code>nvm install 24\nnode -v\n# 我本机实测版本：v24.24.0</code></pre>\n<p>装完 Node 24 之后，再拉起 <code>context-mode server --agent claude-code</code>，MCP 握手立刻通过，完整暴露出全部 9 个本地工具：<code>ctx_execute</code>、<code>ctx_batch</code>、<code>ctx_index</code>、<code>ctx_search</code>、<code>ctx_resume</code>、<code>ctx_stats</code>、<code>ctx_doctor</code>、<code>ctx_upgrade</code>、<code>ctx_purge</code>。</p>\n<h1>第三部分：4 个真实场景本机硬核跑分</h1>\n<p>为了不靠猜，我写了个纯 Node MCP 客户端脚本，在隔离目录里通过标准 stdio 协议直连 <code>context-mode@2.2.18</code>，喂给它 3 份公开真实数据：</p>\n<ul><li><strong>5,000 条真实 JSON 接口数据</strong>：<code>jsonplaceholder.typicode.com/photos</code>（原始 <strong>1,039,898 B</strong>，约 1.04 MB）</li><li><strong>2,000 行真实 Linux 系统日志</strong>：<code>loghub</code> 的 <code>Linux_2k.log</code>（原始 <strong>216,485 B</strong>）</li><li><strong>一整份完整长文档</strong>：<code>context-mode</code> 自己的 <code>README.md</code>（原始 <strong>55,096 B</strong>）</li></ul>\n<p>直接看实测跑出来的对比表（实测时间：2026-12-13，Apple Silicon Mac + Node v24.24.0）：</p>","plainText":"原因很简单，它底层重度依赖 Node 24 里的原生能力（包括内置 SQLite 支持和新的 `node:util` 接口），所以硬卡了 `>=24.15.0`。\n\n如果你电脑上还是 Node 18/20/22，第一步别折腾别的，直接拉一个 Node 24：\n\nnvm install 24\nnode -v\n# 我本机实测版本：v24.24.0\n\n装完 Node 24 之后，再拉起 `context-mode server --agent claude-code`，MCP 握手立刻通过，完整暴露出全部 9 个本地工具：`ctx_execute`、`ctx_batch`、`ctx_index`、`ctx_search`、`ctx_resume`、`ctx_stats`、`ctx_doctor`、`ctx_upgrade`、`ctx_purge`。\n\n第三部分：4 个真实场景本机硬核跑分\n\n为了不靠猜，我写了个纯 Node MCP 客户端脚本，在隔离目录里通过标准 stdio 协议直连 `context-mode@2.2.18`，喂给它 3 份公开真实数据：\n\n• **5,000 条真实 JSON 接口数据**：`jsonplaceholder.typicode.com/photos`（原始 **1,039,898 B**，约 1.04 MB）\n• **2,000 行真实 Linux 系统日志**：`loghub` 的 `Linux_2k.log`（原始 **216,485 B**）\n• **一整份完整长文档**：`context-mode` 自己的 `README.md`（原始 **55,096 B**）\n\n直接看实测跑出来的对比表（实测时间：2026-12-13，Apple Silicon Mac + Node v24.24.0）：","followedByAsset":{"order":3,"type":"table","alt":"对比表格 #1","src":"03_assets/table_01.png","filename":"table_01.png"}},{"index":4,"xHtml":"<p>下面是终端跑出来的原始结果截图：</p>","plainText":"下面是终端跑出来的原始结果截图：","followedByAsset":{"order":4,"type":"image","alt":"本机直连 context-mode MCP Server 跑 4 大场景真实终端输出","src":"03_assets/03_bench_terminal.png","filename":"03_bench_terminal.png"}},{"index":5,"xHtml":"<p>有几个细节我觉得比数字本身更有说服力：</p>\n<ul><li><strong>速度和准确度都没缩水</strong>：1.04MB 的 5,000 条 JSON，沙盒只用了 <strong>68 毫秒</strong>，精准算出了最长标题是 <code>id=653</code>（86 字符）、含 <code>&quot;est&quot;</code> 的共 <code>892</code> 条；2,000 行系统日志只用 <strong>48 毫秒</strong>，数出 <code>490</code> 次 <code>authentication failure</code> 和排第一的攻击来源 <code>150.183.249.110</code>（80 次）。</li><li><strong>真正救急的是场景 3</strong>：现实写代码时，你很难保证 Agent 每次都乖乖写过滤脚本，有时候它就是会直接跑一个疯狂刷屏的命令。实测直接 <code>cat</code> 吐出 216KB 日志时，<code>ctx_execute</code> <strong>25 毫秒</strong> 自动拦截并压成了 <strong>1,679 B</strong>，同时把完整日志自动写进本地 SQLite FTS5，后面想查哪行直接 <code>ctx_search</code>。</li><li><strong>磁盘占用极轻</strong>：跑完上面全部 4 组测试，我去翻了隔离目录里的 <code>~/.context-mode</code>，本地落盘的 <code>context.db</code> 一共只有 <strong>1.6 MB</strong>（1,667,072 bytes）。</li></ul>\n<p>紧接着我直接调了插件自带的 <code>ctx_stats</code> 工具，它原汁原味吐出了这张本机统计单：</p>","plainText":"有几个细节我觉得比数字本身更有说服力：\n\n• **速度和准确度都没缩水**：1.04MB 的 5,000 条 JSON，沙盒只用了 **68 毫秒**，精准算出了最长标题是 `id=653`（86 字符）、含 `\"est\"` 的共 `892` 条；2,000 行系统日志只用 **48 毫秒**，数出 `490` 次 `authentication failure` 和排第一的攻击来源 `150.183.249.110`（80 次）。\n• **真正救急的是场景 3**：现实写代码时，你很难保证 Agent 每次都乖乖写过滤脚本，有时候它就是会直接跑一个疯狂刷屏的命令。实测直接 `cat` 吐出 216KB 日志时，`ctx_execute` **25 毫秒** 自动拦截并压成了 **1,679 B**，同时把完整日志自动写进本地 SQLite FTS5，后面想查哪行直接 `ctx_search`。\n• **磁盘占用极轻**：跑完上面全部 4 组测试，我去翻了隔离目录里的 `~/.context-mode`，本地落盘的 `context.db` 一共只有 **1.6 MB**（1,667,072 bytes）。\n\n紧接着我直接调了插件自带的 `ctx_stats` 工具，它原汁原味吐出了这张本机统计单：","followedByAsset":{"order":5,"type":"image","alt":"ctx_stats 官方原生会话压缩统计报告截图","src":"03_assets/04_ctx_stats_report.png","filename":"04_ctx_stats_report.png"}},{"index":6,"xHtml":"<p>这一轮 5 次调用，面板记录把 <strong>265.6 KB 压成了 9.1 KB</strong>，直接拦掉了 <strong>96.6%</strong> 的冗余输出——按官方 4 字节/Token 的口径估算，光这几步就替 200K 上下文窗口省下了 <strong>约 66K tokens</strong>（整整占了窗口的 <strong>33%</strong>）。</p>\n<h1>第四部分：从零手把手安装（按你的主力 Agent 抄作业）</h1>\n<p>确认 <code>node -v</code> 已经是 <code>24.15.0</code> 及以上后，按你平时用的工具挑对应命令直接跑：</p>\n<h2>1. Claude Code（最省事）</h2>\n<pre><code>claude plugin marketplace add mksglu/context-mode\nclaude plugin install context-mode@context-mode\n# 检查是否生效\nclaude plugin list</code></pre>\n<p>装好之后，在对话里直接发 <code>/ctx-stats</code> 就能看到和上面一样的省流报告。</p>\n<h2>2. Codex</h2>\n<pre><code>codex plugin marketplace add mksglu/context-mode\ncodex plugin add context-mode@context-mode\nnpm i -g context-mode\ncontext-mode setup --agents codex\n# 检查 MCP 状态\ncodex mcp list</code></pre>\n<p>Codex 里查看统计的命令是 <code>$ctx-stats</code>。</p>\n<h2>3. Gemini CLI / OpenCode / VS Code (Copilot)</h2>\n<pre><code># Gemini CLI\ngemini extensions install https://github.com/mksglu/context-mode\n\n# OpenCode\nopencode plugin add context-mode\n\n# VS Code (Copilot) / Copilot CLI / Kiro 通用方式\nnpm i -g context-mode\ncontext-mode setup --agents vscode\ncontext-mode doctor --agents vscode</code></pre>\n<h2>4. 装完怎么立刻测它有没有真起作用？</h2>\n<p>直接给你的 Agent 甩下面这句测试提示词（公开数据，不用配任何 Key）：</p>\n<pre><code>Fetch https://jsonplaceholder.typicode.com/photos. Which photo has the longest title (give its id and title), and how many photos have a title that contains the word &quot;est&quot;?</code></pre>\n<p>跑完立刻发 <code>/ctx-stats</code>（Codex 发 <code>$ctx-stats</code>，Gemini CLI 发 <code>Call ctx_stats and show me the report.</code>），只要看到结果是 <code>id: 653</code>、<code>892</code> 条并且上下文压缩率飙到 95%+，就说明你的本地沙盒已经跑通了。</p>\n<h1>第五部分：实测坦诚说两句缺点与避坑</h1>\n<p>既然是公开实测，不能只夸好的，跑完今天这套实验有 3 个点必须提前跟大家交底：</p>\n<ol><li><strong><code>ctx_stats</code> 统计口径有个小盲区</strong>：如果你自己留意了上面的数据会发现，我场景 1 读了 1.04MB 文件，但 <code>ctx_stats</code> 汇总里的 <code>Made</code> 只有 265.6KB。我去扒了输出才搞明白——当脚本自己用 <code>fs.readFileSync</code> 读大文件并只 <code>console.log</code> 200B 结论时，<code>ctx_stats</code> 只统计「沙盒 stdout 产出 vs 送回上下文」，所以会把那次记成 <code>0%</code>；真正命令大段刷屏或走 <code>ctx_index</code> 才会计进面板。实际省下的 Token 比面板显示得还要多(算是反向虚标了)。</li><li><strong>别拿它指望解决所有问题</strong>：它只负责管住「工具输出和长文档检索」不污染上下文。如果你一次需求本身没说清楚，或者代码库结构本来就一团乱麻，省再多 Token 该返工还是得返工。</li><li><strong>分清本地免费版和官方云服务</strong>：开源的 Context Mode 插件是<strong>永久免费、纯本地离线</strong>的；作者另外做了一个叫 Context Mode Gateway 的付费托管服务（做跨会话记忆）。个人日常写代码，只用 GitHub 上这个免费本地插件就完全够了，没必要一上来就氪金。</li></ol>\n<blockquote><p>实测说明：所有测试均于 2026-12-13 在本地 Mac（Node v24.24.0 + <code>context-mode@2.2.18</code>）离线沙盒实跑完成，原始日志与测试脚本 <code>bench_mcp.mjs</code> 已归档。</p></blockquote>\n<p><strong>Day 3/90 打卡完成。</strong> 如果你平时用 Claude Code / Codex 经常被上下文塞爆或者额度掉得肉疼，花 3 分钟升级 Node 24 装上试一把，体感差别挺明显的。大家装的过程中要是遇到别的奇怪报错(比如 Windows Git Bash 路径坑)，评论区直接甩截图，我帮你一起看；下一期 Day 4 想看我手搓实测什么开源项目，也可以留言点题。</p>","plainText":"这一轮 5 次调用，面板记录把 **265.6 KB 压成了 9.1 KB**，直接拦掉了 **96.6%** 的冗余输出——按官方 4 字节/Token 的口径估算，光这几步就替 200K 上下文窗口省下了 **约 66K tokens**（整整占了窗口的 **33%**）。\n\n第四部分：从零手把手安装（按你的主力 Agent 抄作业）\n\n确认 `node -v` 已经是 `24.15.0` 及以上后，按你平时用的工具挑对应命令直接跑：\n\n1. Claude Code（最省事）\n\nclaude plugin marketplace add mksglu/context-mode\nclaude plugin install context-mode@context-mode\n# 检查是否生效\nclaude plugin list\n\n装好之后，在对话里直接发 `/ctx-stats` 就能看到和上面一样的省流报告。\n\n2. Codex\n\ncodex plugin marketplace add mksglu/context-mode\ncodex plugin add context-mode@context-mode\nnpm i -g context-mode\ncontext-mode setup --agents codex\n# 检查 MCP 状态\ncodex mcp list\n\nCodex 里查看统计的命令是 `$ctx-stats`。\n\n3. Gemini CLI / OpenCode / VS Code (Copilot)\n\n# Gemini CLI\ngemini extensions install https://github.com/mksglu/context-mode\n\n# OpenCode\nopencode plugin add context-mode\n\n# VS Code (Copilot) / Copilot CLI / Kiro 通用方式\nnpm i -g context-mode\ncontext-mode setup --agents vscode\ncontext-mode doctor --agents vscode\n\n4. 装完怎么立刻测它有没有真起作用？\n\n直接给你的 Agent 甩下面这句测试提示词（公开数据，不用配任何 Key）：\n\nFetch https://jsonplaceholder.typicode.com/photos. Which photo has the longest title (give its id and title), and how many photos have a title that contains the word \"est\"?\n\n跑完立刻发 `/ctx-stats`（Codex 发 `$ctx-stats`，Gemini CLI 发 `Call ctx_stats and show me the report.`），只要看到结果是 `id: 653`、`892` 条并且上下文压缩率飙到 95%+，就说明你的本地沙盒已经跑通了。\n\n第五部分：实测坦诚说两句缺点与避坑\n\n既然是公开实测，不能只夸好的，跑完今天这套实验有 3 个点必须提前跟大家交底：\n\n1. **`ctx_stats` 统计口径有个小盲区**：如果你自己留意了上面的数据会发现，我场景 1 读了 1.04MB 文件，但 `ctx_stats` 汇总里的 `Made` 只有 265.6KB。我去扒了输出才搞明白——当脚本自己用 `fs.readFileSync` 读大文件并只 `console.log` 200B 结论时，`ctx_stats` 只统计「沙盒 stdout 产出 vs 送回上下文」，所以会把那次记成 `0%`；真正命令大段刷屏或走 `ctx_index` 才会计进面板。实际省下的 Token 比面板显示得还要多(算是反向虚标了)。\n2. **别拿它指望解决所有问题**：它只负责管住「工具输出和长文档检索」不污染上下文。如果你一次需求本身没说清楚，或者代码库结构本来就一团乱麻，省再多 Token 该返工还是得返工。\n3. **分清本地免费版和官方云服务**：开源的 Context Mode 插件是**永久免费、纯本地离线**的；作者另外做了一个叫 Context Mode Gateway 的付费托管服务（做跨会话记忆）。个人日常写代码，只用 GitHub 上这个免费本地插件就完全够了，没必要一上来就氪金。\n\n「实测说明：所有测试均于 2026-12-13 在本地 Mac（Node v24.24.0 + `context-mode@2.2.18`）离线沙盒实跑完成，原始日志与测试脚本 `bench_mcp.mjs` 已归档。」\n\n**Day 3/90 打卡完成。** 如果你平时用 Claude Code / Codex 经常被上下文塞爆或者额度掉得肉疼，花 3 分钟升级 Node 24 装上试一把，体感差别挺明显的。大家装的过程中要是遇到别的奇怪报错(比如 Windows Git Bash 路径坑)，评论区直接甩截图，我帮你一起看；下一期 Day 4 想看我手搓实测什么开源项目，也可以留言点题。","followedByAsset":null}],"assetsOrder":[{"order":1,"type":"image","alt":"Context Mode 本地机制与传统直塞上下文对比","src":"03_assets/02_architecture_flow.png","filename":"02_architecture_flow.png"},{"order":2,"type":"image","alt":"本机真实终端记录：Node 20 报错、Node 23 被 doctor 拦截、升级 Node 24.24.0 跑通","src":"03_assets/01_node_pitfall.png","filename":"01_node_pitfall.png"},{"order":3,"type":"table","alt":"对比表格 #1","src":"03_assets/table_01.png","filename":"table_01.png"},{"order":4,"type":"image","alt":"本机直连 context-mode MCP Server 跑 4 大场景真实终端输出","src":"03_assets/03_bench_terminal.png","filename":"03_bench_terminal.png"},{"order":5,"type":"image","alt":"ctx_stats 官方原生会话压缩统计报告截图","src":"03_assets/04_ctx_stats_report.png","filename":"04_ctx_stats_report.png"}],"actualAssets":["00_cover.png","00_cover_bg.png","01_node_pitfall.png","02_architecture_flow.png","03_bench_terminal.png","04_ctx_stats_report.png","table_01.png"]};
+let activeTeaser = 0;
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+async function copyText(text, msg) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  showToast(msg || '已复制');
+}
+
+async function copyRich(html, plain, msg) {
+  try {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      const item = new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([plain], { type: 'text/plain' }),
+      });
+      await navigator.clipboard.write([item]);
+      showToast(msg || '富文本已复制');
+      return;
+    }
+  } catch (e) {}
+  // Fallback for file:// origin: contenteditable selection copy preserves rich text HTML!
+  const div = document.createElement('div');
+  div.contentEditable = 'true';
+  div.style.position = 'fixed';
+  div.style.left = '-9999px';
+  div.innerHTML = html;
+  document.body.appendChild(div);
+  const range = document.createRange();
+  range.selectNodeContents(div);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  document.execCommand('copy');
+  sel.removeAllRanges();
+  div.remove();
+  showToast(msg || '富文本已复制');
+}
+
+function renderTeasers() {
+  const list = DATA.meta.teasers && DATA.meta.teasers.length ? DATA.meta.teasers : [''];
+  const tabs = document.getElementById('teaserTabs');
+  tabs.innerHTML = list.map((_, i) => `<button class="tab ${i===activeTeaser?'active':''}" onclick="selectTeaser(${i})">版本 ${i+1}</button>`).join('');
+  const box = document.getElementById('teaserBox');
+  box.value = list[activeTeaser] || '';
+  updateCount();
+}
+function selectTeaser(i) { activeTeaser = i; renderTeasers(); }
+function updateCount() {
+  const v = document.getElementById('teaserBox').value;
+  document.getElementById('teaserCount').textContent = `当前字数：${v.length} 字（建议 60–140 字，保证手机一屏读完）`;
+}
+function copyTeaser() { copyText(document.getElementById('teaserBox').value, '外层引流主推文案已复制'); }
+document.getElementById('teaserBox').addEventListener('input', updateCount);
+
+function renderAssets() {
+  const ul = document.getElementById('assetList');
+  const rows = [];
+  rows.push(`<li><span><strong>封面图</strong> · 00_cover.png (2000×800)</span><span>${DATA.actualAssets.includes('00_cover.png') ? '✅ 已就绪' : '⏳ 待生成'}</span></li>`);
+  DATA.assetsOrder.forEach(a => {
+    const ok = DATA.actualAssets.includes(a.filename);
+    rows.push(`<li><span><strong>#${a.order}</strong> ${a.filename}（${a.alt}）</span><span>${ok ? '✅' : '⏳'}</span></li>`);
+  });
+  ul.innerHTML = rows.join('');
+}
+
+function renderSegments() {
+  const wrap = document.getElementById('segView');
+  wrap.innerHTML = DATA.segments.map((s, idx) => `
+    <div class="seg-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>第 ${s.index} 段</strong>
+        <button class="btn green" onclick="copySeg(${idx})">复制本段富文本</button>
+      </div>
+      <div style="font-size:13px;color:#cbd5e1;white-space:pre-wrap;max-height:160px;overflow:auto;">${s.plainText.replace(/</g,'&lt;')}</div>
+      ${s.followedByAsset ? `<div style="margin-top:10px;padding:6px 10px;border-radius:6px;background:rgba(59,130,246,0.16);color:#93c5fd;font-size:12px;">👇 粘贴完本段后，拖入配图：<strong>${s.followedByAsset.filename}</strong>（${s.followedByAsset.alt}）</div>` : ''}
+    </div>
+  `).join('');
+}
+function copySeg(idx) {
+  const s = DATA.segments[idx];
+  copyRich(s.xHtml, s.plainText, `第 ${s.index} 段富文本已复制`);
+}
+function toggleMode() {
+  const f = document.getElementById('fullView');
+  const s = document.getElementById('segView');
+  const showSeg = s.style.display === 'none';
+  f.style.display = showSeg ? 'none' : 'block';
+  s.style.display = showSeg ? 'block' : 'none';
+}
+
+renderTeasers();
+renderAssets();
+renderSegments();
+</script>
+</body>
+</html>

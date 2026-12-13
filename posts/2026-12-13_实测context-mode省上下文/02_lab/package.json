@@ -1,0 +1,15 @@
+{
+  "name": "02_lab",
+  "version": "1.0.0",
+  "description": "本目录用于存放本次选题的所有真实实验证据： - 实测脚本 / 配置文件 / 提示词 - 原始命令行输出日志（*.log / *.txt） - 跑分或耗时对比原始数据（*.json / *.csv）",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "context-mode": "^2.2.18"
+  }
+}

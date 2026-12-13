@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-13_实测context-mode省上下文",
+  "folder": "posts/2026-12-13_实测context-mode省上下文",
+  "day": 3,
+  "totalDays": 90,
+  "date": "2026-12-13",
+  "shortTitle": "实测context-mode省上下文",
+  "articleTitle": "实测 3.8 万星插件 Context Mode：我把 1.04MB 数据压成 209B，Coding Agent 终于不半小时失忆了（附踩坑与全平台教程）",
+  "category": "ai-lab",
+  "hookType": "hands-on-proof",
+  "sourceUrl": "https://github.com/mksglu/context-mode",
+  "status": "polished",
+  "cover": {
+    "seriesTop": "X · 90天手搓公开实验",
+    "mainTitle": "省掉99%上下文",
+    "subEn": "CONTEXT-MODE LOCAL BENCHMARK",
+    "subZh": "3.8万星神插件 · 本地实测把 1.04MB 数据压到 209B",
+    "footerEn": "LOCAL WORKBENCH BENCHMARK | DAY 3 OF 90"
+  },
+  "teasers": [
+    "Claude Code / Codex 聊半小时就开始失忆、胡改代码，真不是模型突然变傻了。\n\n今天 Day 3/90，我把 GitHub 3.8 万星的免费本地插件 context-mode 拉到本机硬测了一遍：\n• 1.04MB JSON → 压到 209B（68ms，省 99.98%）\n• 216KB 系统日志刷屏 → 自动拦成 1.6KB（25ms）\n• 顺手帮你们提前踩了 Node 20/23 两个必炸的暗坑\n\n完整实测截图、避坑记录和 11 个 Agent 的安装命令全整理好了 👇",
+    "别再让测试日志和接口 JSON 活生生撑爆你的 200K 上下文窗口了。\n\n刚在本地实测完 3.8 万星神插件 context-mode（免费、本地 SQLite、零遥测），5 次调用直接挡掉 96.6% 的垃圾输出，估算省下 66K Tokens。\n\n但我一上手就连踩两个 Node 版本坑（装包不报错运行直接炸）……把实测数据、排坑截图和一键安装教程写成长文了，建议先收藏 👇",
+    "Day 3/90 手搓公开实验：实测 3.8 万星、110 万下载的 context-mode 到底是不是吹牛？\n\n不搬官方图，我直连本地 MCP Server 跑了 4 组真实数据，最高压掉 99.98% 字节，还扒出它统计面板里一个反向虚标的小盲区。\n\n全平台安装命令 + 验证提示词都在这篇长文里 👇"
+  ],
+  "selfReply": "补充下项目开源地址：https://github.com/mksglu/context-mode （免费本地插件，不用买付费 Gateway）。装完跑测试如果遇到 Node 版本或 Windows Git Bash 报错，直接评论区甩截图我帮你看！明天 Day 4 想看我手搓实测什么项目也可以点题。",
+  "nextDayClip": "昨天实测 context-mode 时最让我意外的一个细节：装包时 npm 居然不报错，结果 Node 20 一跑直接炸 styleText，Node 23 能打版本号却被 doctor 拦死，硬卡 Node >=24.15.0（附图）。想给 Claude Code / Codex 省 99% 上下文的，完整实测和安装命令看我昨天发的那篇长文。",
+  "publishedAt": "",
+  "xUrl": "",
+  "xPostId": "",
+  "createdAt": "2026-12-13T15:47:30.000Z"
+}

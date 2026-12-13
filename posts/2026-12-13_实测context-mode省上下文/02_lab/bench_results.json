@@ -1,0 +1,77 @@
+{
+  "testedAt": "2026-12-13T15:50:37.371Z",
+  "nodeVersion": "v24.24.0",
+  "packageVersion": "2.2.18",
+  "toolsCount": 9,
+  "tools": [
+    "ctx_execute",
+    "ctx_batch",
+    "ctx_index",
+    "ctx_search",
+    "ctx_resume",
+    "ctx_stats",
+    "ctx_doctor",
+    "ctx_upgrade",
+    "ctx_purge"
+  ],
+  "benchmarks": [
+    {
+      "scenario": "5,000 条 JSON API 分析",
+      "tool": "ctx_execute (Code Mode)",
+      "rawBytes": 1039898,
+      "ctxBytes": 209,
+      "savedPct": 99.98,
+      "ms": 68,
+      "output": "exit 0 · 194 B\n{\n  \"totalRecords\": 5000,\n  \"longestId\": 653,\n  \"longestLen\": 86,\n  \"longestTitle\": \"temporibus commodi et fugit doloremque reprehenderit exercitationem necessitatibus aut\",\n  \"estCount\": 892\n}"
+    },
+    {
+      "scenario": "2,000 行 Linux 系统日志排障",
+      "tool": "ctx_execute (Code Mode)",
+      "rawBytes": 216485,
+      "ctxBytes": 238,
+      "savedPct": 99.89,
+      "ms": 48,
+      "output": "exit 0 · 223 B\n{\n  \"totalLines\": 2000,\n  \"authFailures\": 490,\n  \"top3Hosts\": [\n    [\n      \"150.183.249.110\",\n      80\n    ],\n    [\n      \"n219076184117.netvigator.com\",\n      23\n    ],\n    [\n      \"207.243.167.114\",\n      23\n    ]\n  ]\n}"
+    },
+    {
+      "scenario": "长技术文档入库 + 按需检索",
+      "tool": "ctx_index + ctx_search (FTS5)",
+      "rawBytes": 55096,
+      "ctxBytes": 7229,
+      "savedPct": 86.88,
+      "ms": 28,
+      "indexMs": 21,
+      "searchMs": 7,
+      "output": "Query \"zero telemetry network calls\":\ncontext-mode-readme #1: - **Runs on your machine.** The hooks, the sandbox and search run as local processes next to your agent.\n- **The plugin keeps your data on your machine.** Every index lives in `~/.context-mode`: one `context.db` per project.\n- **Zero telemetry.** The plugin keeps all usage data on your machine. [Security and privacy](#security-and-privacy) lists each network call it makes.\n- **Works offline after install.** Sandbox runs, file indexing and search use local SQLite and your own runtimes.\n- **Code Mode.** The agent writes a short script instead of reading the data, and only what the script prints reaches the context: see [How it works, step 5](#code-mode).\n- **Small replies.** On the 36 bench rows with 10 KB or more of raw output, the plugin's median reply is 99.4% smaller than the raw output.\ncontext-mode-readme #17: ## Security and privacy\n\n- The plugin keeps all its data on your machine, one database per project in `~/.context-mode`, and `ctx_purge` deletes it by session, source or project. Read the [Security guide](https://contextmode.ai/docs/engine/security?utm_source=github&utm_medium=readme&utm_content=security).\n- The plugin has zero telemetry: usage data, events and crash reports stay on your machine. It uses the network for four calls, each one started by you or your agent:\ncontext-mode-readme #0:   <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://raw.githubusercontent.com/mksglu/context-mode/v2.2.18/docs/assets/readme/hero-dark.png\">\n  <img src=\"https://raw.githubusercontent.com/mksglu/context-mode/v2.2.18/docs/assets/readme/hero-light.png\" alt=\"Context Mode plugin: free and local, zero telemetry, the plugin keeps your data on your machine. Bench of 2026-11-01: 99.4% of output bytes saved (median of 36 rows with 10 KB or more of raw output). A full debugging session (row g-session-total): 281,261 B raw to 3,266 B in context, about 70K to 817 tokens (an estimate at 4 B per token). Resume after compaction (row e-long-session): a 442,893 B transcript to a 2,019 B block, about 111K to 505 tokens (an estimate). Runs in 10 coding agents with 9 MCP tools.\">\n</picture>\nQuery \"SQLite FTS5 context.db\":\ncontext-mode-readme #13: ## How it works\n\n<picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://raw.githubusercontent.com/mksglu/context-mode/v2.2.18/docs/assets/readme/fig-flow-dark.png\">\n  <img src=\"https://raw.githubusercontent.com/mksglu/context-mode/v2.2.18/docs/assets/readme/fig-flow-light.png\" alt=\"One tool call, step by step: the agent runs a tool, the PreToolUse hook denies a big Read and names the ctx_execute call, the MCP server runs it in the sandbox, SQLite FTS5 keeps the output, and after compaction a state block of at most 2,048 B comes back.\">\n</picture>\n\nOne tool call, in time order, from the install to a hook error.\ncontext-mode-readme #14: 6. **Indexing.** The full output goes into the index in chunks of at most `MAX_CHUNK_BYTES` (4,096 B). A Markdown chunk stays inside one heading section, and a code block that fits stays whole. Each chunk goes into two SQLite FTS5 tables: a Porter-stemmed table for words and a trigram table for paths, names and parts of words ([fts.ts](https://github.com/mksglu/context-mode/blob/v2.2.18/src/core/store/fts.ts)).\n\n   `ctx_index` on a copy of this repo's `docs/how-it-works.md`, one live MCP call to `release-out/server.mjs` of Context Mode 2.0.0-next.36 on 2026-11-03 ([calls.json](https://github.com/mksglu/context-mode/blob/v2.2.18/bench/evidence/terminal-calls-2026-11-03/calls.json)). The file is 11,577 B; the agent gets 64 B.\n\n   ```text\n   ⏺ context-mode - ctx_index (MCP)(path: \"how-it-works.md\")\n     ⎿  Indexed 1 source(s), 17 chunk(s) from s1. Label: how-it-works.md\n   ```\n7. **Search.** `ctx_search` ranks each table with BM25 and joins the two lists with Reciprocal Rank Fusion: a hit scores 1/(`RRF_K` + rank), with `RRF_K` = 60. Before it returns an empty list, it tries a spelling fix from the indexed words. Search covers this session, this worktree (the default) or the whole project, and each snippet is at most `SNIPPET_MAX_BYTES` (800 B) ([search.ts](https://github.com/mksglu/context-mode/blob/v2.2.18/src/core/tools/search.ts)).\n\n   `ctx_search` on that index, in the same run, in a project that also holds an `AGENTS.md`. One search reads the index and every agent's memory files. The agent gets 1,268 B: one content hit and one memory hit, each with its source and heading. For memory shared across machines, agents and sessions, see [Context Mode Gateway Memory](https://contextmode.ai/docs/memory?utm_source=github&utm_medium=readme&utm_content=search-memory).\ncontext-mode-readme #15:    `ctx_resume` with empty parameters returns the state block, in the same run: 209 B.\n\n   ```text\n   ⏺ context-mode - ctx_resume (MCP)()\n     ⎿  <context_mode_state session=\"mcp:85e67fa2-28ef-45eb-9d5b-a967129b74c0\" upto=\"2\">\n        indexed how-it-works.md\n        source s1: how-it-works.md (11536 B)\n        more: ctx_search(queries:[], scope:\"session\")\n        </context_mode_state>\n   ```\n10. **The database.** Each project has one `context.db` under `~/.context-mode`, in Node's built-in `node:sqlite`. The database runs in WAL mode and runs a PASSIVE checkpoint on close. A new database gets built under a temp name and moves into place in one atomic step, and the busy timeout is `DB_TIMEOUT_MS` (5,000 ms) ([db.ts](https://github.com/mksglu/context-mode/blob/v2.2.18/src/core/store/db.ts)).\n11. **A hook error.** A hook always ends with exit 0. On any error it gives the host's allow reply and writes one log line to `~/.context-mode/hook-errors.log`, so your agent keeps working. A spawned hook has `HOOK_TIMEOUT_MS` (5,000 ms) ([fallback.ts](https://github.com/mksglu/context-mode/blob/v2.2.18/src/core/hooks/fallback.ts)).\n\nEvery number with its reason: [How it works](https://github.com/mksglu/context-mode/blob/v2.2.18/docs/how-it-works.md). The rules the hook follows: [ADR-0008](https://github.com/mksglu/context-mode/blob/v2.2.18/docs/architecture/adr/0008-enforcement-rewrite-and-cap.md). Next, the [Tools](#tools) the agent calls.\ncontext-mode-readme #11: Say you debug a slow test all afternoon. The agent reads files, runs the suite and fetches docs, and each result goes into the context window. When the window is full, the host compacts it, and from then on the agent sees a short summary plus your next message.\n\nContext Mode keeps the full output of each large tool call in `context.db` on your machine and gives the agent a small reply. At compaction, a snapshot of at most 2,048 B keeps the session state. After the compaction, the agent calls `ctx_resume` to read that snapshot back and `ctx_search` to find any earlier output by keyword.\nSame as above: context-mode-readme (chunk 1)\nMore: ctx_search({queries:[\"zero telemetry network calls\"], scope:\"worktree\", source:\"context-mode-readme\", offset:3})\nMore: ctx_search({queries:[\"SQLite FTS5 context.db\"], scope:\"worktree\", source:\"context-mode-readme\", offset:5})"
+    },
+    {
+      "scenario": "命令直接刷屏 216KB 日志（自动拦截）",
+      "tool": "ctx_execute (Auto-Filter + FTS5)",
+      "rawBytes": 216485,
+      "ctxBytes": 1679,
+      "savedPct": 99.22,
+      "ms": 25,
+      "output": "exit 0 · 216485 B\n14:41:59 combo kernel: Transparent bridge - 0000:00:1e.0\nJul 27 14:41:59 combo kernel: PCI: Using IRQ router PIIX/ICH [8086/2410] at 0000:00:1f.0\nJul 27 14:41:59 combo kernel: apm: BIOS version 1.2 Flags 0x03 (Driver version 1.16ac)\nJul 27 14:41:59 combo kernel: audit: initializing netlink socket (disabled)\nJul 27 14:41:54 combo sysctl: kernel.core_uses_pid = 1 \nJul 27 14:41:59 combo hcid[1690]: HCI daemon ver 2.4 started\nJul 27 14:41:59 combo bluetooth: hcid startup succeeded\nJul 27 14:41:59 combo kernel: audit(1122475266.4294965305:0): initialized\nJul 27 14:41:54 combo network: Setting network parameters:  succeeded \nJul 27 14:41:59 combo bluetooth: sdpd startup succeeded\nJul 27 14:41:59 combo sdpd[1696]: sdpd v1.5 started \nJul 27 14:41:59 combo kernel: Total HugeTLB memory allocated, 0\nJul 27 14:41:54 combo network: Bringing up loopback interface:  succeeded \nJul 27 14:41:59 combo kernel: VFS: Disk quotas dquot_6.5.1\nJul 27 14:41:59 combo kernel: Dquot-cache hash table entries: 1024 (order 0, 4096 bytes)\nJul 27 14:41:59 combo kernel: SELinux:  Registering netfilter hooks\nJul 27 14:41:59 combo kernel: Initializing Cryptographic API\nJul 27 14:41:59 combo kernel: pci_hotplug: PCI Hot Plug PCI Core version: 0.5\nJul 27 14:42:00 combo kernel: isapnp: Scanning for PnP cards...\nJul 27 14:42:00 combo kernel: isapnp: No Plug & Play device found\nJul 27 14:42:00 combo kernel: Real Time Clock Driver v1.12\nJul 27 14:42:00 combo kernel: Linux agpgart interface v0.100 (c) Dave Jones\nctx_search({queries:[\"authentication failure rhost errors\"], source:\"ctx_execute:cat \\\"/Users/ze/.t3/projects/x/posts/2026-12-13_实测context-mode省上下文/02\"})"
+    }
+  ],
+  "ctxStatsReport": "ctx_stats: 96.6% kept out all-time, 96.6% this session.\n\n```text\ncontext-mode stats\n────────────────────────────────────────────────────────────────────────────────\n\nThis session · 5 calls · <1m active\n  265.6 KB became 9.1 KB: 256.5 KB kept out (96.6%)\n  Without context-mode |████████████████████████████████████████|   265.6 KB\n  With context-mode    |█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░|     9.1 KB\n  about 66K tokens kept out, 33% of a 200K window\n  (at 4 bytes per token; a Claude context window is 200K tokens)\n\nLast 7 days of use · 2026-12-07 to 2026-12-13\n  12-13 ███████████████████████████████████████▓▓▓▓▓▓▓▓▓   256.5 KB\n  █ sandbox run  ▓ index + search  ▒ hook sent to sandbox  ░ hook cut down\n\nBy scope\n  Scope                  Calls       Made       Sent   Kept out       %\n  session                    5   265.6 KB     9.1 KB   256.5 KB   96.6% ████████\n  project (all-time)         5   265.6 KB     9.1 KB   256.5 KB   96.6% ████████\n\nBy tool (this project)\n  Tool                   Calls       Made       Sent   Kept out       %\n  ctx_execute                3   211.8 KB     2.1 KB   209.7 KB   99.0% ████████\n  ctx_index + search         2    53.8 KB     7.1 KB    46.7 KB   86.9% ██\n\nLargest single outputs (made → sent to the chat)\n  ctx_execute             211.4 KB →      1.6 KB\n  ctx_index                53.8 KB →       163 B\n  ctx_execute                223 B →       238 B\n\nBy agent (this project)\n  Agent                  Calls       Made       Sent   Kept out       %\n  claude-code                5   265.6 KB     9.1 KB   256.5 KB   96.6% ████████\n\nKept in the session journal\n  Journal                Session  Project\n  Content indexed              1        1  █████\n  File edits                   0        0\n  Issues kept                  0        0\n  Your decisions               0        0\n  Other tool calls             4        4  ████████████████████\n  Your prompts                 0        0\n\n  ctx_resume brings back your last task, files changed and open issues\n  after a compact or a restart; ctx_search finds indexed content by words.\n\n  Index and search     4 sources · 79 chunks · 263.6 KB · 1 ctx_search call\n  Database file        1.6 MB\n  Sessions             1 · agents 1 · active days 1\n\nhttps://contextmode.ai/?utm_source=ctx_stats&utm_medium=stats&utm_content=footer\ngithub.com/mksglu/context-mode\n```\n\n| Scope | Produced | Returned | Saved | Reduction % |\n|---|---|---|---|---|\n| session | 271998 B | 9355 B | 262643 B | 96.6 |\n| project | 271998 B | 9355 B | 262643 B | 96.6 |\n| all-time | 271998 B | 9355 B | 262643 B | 96.6 |\n| agent claude-code | 271998 B | 9355 B | 262643 B | 96.6 |",
+  "localDbFiles": [
+    {
+      "path": ".context-mode/projects/7ead52b97f1c9a3d/context.db",
+      "bytes": 1667072
+    },
+    {
+      "path": ".context-mode/projects/7ead52b97f1c9a3d/context.db-shm",
+      "bytes": 32768
+    },
+    {
+      "path": ".context-mode/projects/7ead52b97f1c9a3d/context.db-wal",
+      "bytes": 1388472
+    },
+    {
+      "path": ".context-mode/projects/7ead52b97f1c9a3d/owners/b845f61a-fb21-47f4-9354-18a4beb6c1db.pid",
+      "bytes": 5
+    }
+  ],
+  "stderr": ""
+}

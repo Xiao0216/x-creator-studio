@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07090F" />
+<title>𝕏 90-Day Studio · 日更总工作台 (@Jinshen0716)</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= Left navigation rail ================= -->
+  <aside class="rail" aria-label="主导航">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">𝕏</div>
+      <div class="brand-text">
+        <div class="brand-title">𝕏 · 90-Day Studio</div>
+        <div class="brand-sub">90天手搓公开实验</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Workspace</div>
+      <button class="nav-item" data-view="publish" title="长文发布台">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.1 2.1 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>
+        <span class="nav-text">长文发布台</span><span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" data-view="topics" title="热点选题雷达">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 12 18.4 5.6"/></svg>
+        <span class="nav-text">热点选题雷达</span><span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" data-view="analytics" title="账号数据复盘">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4M11.5 16V8M16 16v-6M20.5 16V5"/></svg>
+        <span class="nav-text">账号数据复盘</span><span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" data-view="circle" title="互动拉升器">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="6.2" stroke-dasharray="2.5 2.5"/><circle cx="12" cy="12" r="9.6"/><circle cx="18.6" cy="7.2" r="1.3" fill="currentColor"/><circle cx="5.6" cy="16.4" r="1.1" fill="currentColor"/></svg>
+        <span class="nav-text">互动拉升器</span><span class="nav-dot"></span>
+      </button>
+    </nav>
+
+    <div class="rail-footer">
+      <div class="rail-footer-row">
+        <span class="rail-version">Workspace v2.0</span>
+        <span class="sync-badge" title="互动圈每天首次打开自动更新">每日自动同步</span>
+      </div>
+      <div class="rail-meta" id="railSync">互动圈同步中…</div>
+    </div>
+  </aside>
+
+  <!-- ================= Main column ================= -->
+  <main class="main">
+
+    <!-- Top floating command bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="user-pill">
+          <img class="user-avatar" src="/api/avatar?handle=Jinshen0716" alt="@Jinshen0716" />
+          <span class="user-handle">@Jinshen0716</span>
+          <div class="day-pill" title="90 天公开实验进度">
+            <span class="day-pill-label" id="dayLabel">Day <b>?</b> / 90</span>
+            <div class="day-track"><div class="day-fill" id="dayFill"></div></div>
+          </div>
+        </div>
+        <div class="crumb" id="viewCrumb"></div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" data-action="circle-refresh" title="重新计算今日互动圈">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
+          <span>刷新今日互动圈</span>
+        </button>
+        <button class="btn btn-primary" data-action="copy-article" title="复制当前（或最新）X 长文富文本正文">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span>一键复制 X 长文</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ VIEW · 互动拉升器 ============ -->
+    <section id="view-circle" class="view" aria-label="互动拉升器">
+      <div class="circle-grid">
+
+        <!-- Hero canvas card -->
+        <div class="panel hero-card">
+          <div class="hero-head">
+            <h1 class="hero-title">每日互动圈<small>Interaction Circle</small></h1>
+            <div class="hero-badges">
+              <span class="badge badge-gold" id="badgeInner">内圈 Top 7</span>
+              <span class="badge badge-green badge-dot" id="badgeNew">今日新面孔 +0</span>
+              <span class="badge" id="badgeDate">每日自动更新 · —</span>
+            </div>
+          </div>
+
+          <div class="circle-stage theme-cobalt" id="circleStage">
+            <canvas id="circleCanvas" role="img" aria-label="每日互动圈可视化"></canvas>
+            <div class="stage-legend" id="stageLegend"></div>
+            <div class="stage-hint">悬停查看 · 点击锁定 / 置顶</div>
+            <div class="circle-tooltip" id="circleTooltip" role="tooltip"></div>
+            <div class="stage-loading" id="stageLoading">正在载入今日互动圈…</div>
+          </div>
+
+          <div class="hero-foot">
+            <div class="seg" id="themeSeg" role="tablist" aria-label="互动圈风格">
+              <button data-theme="cobalt" role="tab">Cobalt Studio</button>
+              <button data-theme="space" role="tab">Deep Space</button>
+              <button data-theme="editorial" role="tab">Editorial Light</button>
+            </div>
+            <div class="row">
+              <span class="muted small" id="circleStats"></span>
+              <button class="btn" data-action="circle-export" title="下载并保存到 data/circle/exports/">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span>导出 2000×2000 高清 PNG</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right bento inspector -->
+        <aside class="inspector">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">互动拉升文案生成器</h2>
+              <span class="badge badge-cobalt">Companion</span>
+            </div>
+            <div class="panel-body hook-box">
+              <div class="tabs" id="hookTabs" style="margin-bottom:10px"></div>
+              <textarea id="hookText" rows="7" placeholder="今日互动圈文案加载中…" spellcheck="false"></textarea>
+              <div class="row between" style="margin-top:8px">
+                <span class="counter" id="hookCount"><b>0</b> / 280</span>
+                <div class="row" style="gap:6px">
+                  <button class="btn btn-sm btn-ghost" data-action="hook-reset" title="恢复为自动生成文案">重置</button>
+                  <button class="btn btn-sm" data-action="hook-copy">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                    <span>一键复制</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">今日飙升榜</h2>
+              <button class="btn btn-xs" data-action="toggle-import" aria-expanded="false" aria-controls="importPanel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>导入/增补互动名单</span>
+              </button>
+            </div>
+            <div class="panel-body">
+              <div class="mover-list" id="moverList">
+                <div class="skeleton" style="height:40px"></div>
+                <div class="skeleton" style="height:40px;margin-top:6px"></div>
+                <div class="skeleton" style="height:40px;margin-top:6px"></div>
+              </div>
+              <div class="import-panel" id="importPanel">
+                <textarea id="importText" placeholder="粘贴 @handles（空格/换行分隔）、X 评论区复制的回复，或 NekoCircle 导出的名单…" spellcheck="false"></textarea>
+                <div class="radio-row">
+                  <label><input type="radio" name="importMode" value="merge" checked /> 合并增补（推荐）</label>
+                  <label><input type="radio" name="importMode" value="replace" /> 覆盖重建</label>
+                </div>
+                <div class="row between">
+                  <a class="small" href="https://circle.catsuki.cc" target="_blank" rel="noopener">↗ NekoCircle 互动圈</a>
+                  <button class="btn btn-sm btn-primary" data-action="import-submit">导入并重算</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">当前 X 长文 5:2 封面速览</h2>
+            </div>
+            <div class="panel-body">
+              <button class="cover-peek" id="coverPeek" data-action="cover-jump" title="跳转到长文发布台">
+                <span class="cover-empty">加载中…</span>
+              </button>
+              <div class="cover-title" id="coverTitle"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ VIEW · 长文发布台 ============ -->
+    <section id="view-publish" class="view" aria-label="长文发布台">
+      <div class="stack">
+        <div class="panel panel-pad">
+          <div class="row between" style="margin-bottom:12px">
+            <div style="min-width:0">
+              <h2 class="panel-title">每日产物</h2>
+              <div class="panel-sub">posts/YYYY-MM-DD_选题名 · 点卡片切换</div>
+            </div>
+            <button class="btn btn-sm" data-action="new-post">+ 新建</button>
+          </div>
+          <div class="post-rail" id="postList">
+            <div class="skeleton" style="flex:0 0 248px;height:62px"></div>
+            <div class="skeleton" style="flex:0 0 248px;height:62px"></div>
+          </div>
+        </div>
+        <div id="publishWorkspace" class="stack">
+          <div class="panel"><div class="empty">加载中…</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW · 热点选题雷达 ============ -->
+    <section id="view-topics" class="view" aria-label="热点选题雷达">
+      <div class="topics-grid">
+        <div class="panel">
+          <div class="panel-head bordered" style="flex-wrap:wrap">
+            <div style="min-width:0">
+              <h2 class="panel-title">实时热点选题榜</h2>
+              <div class="panel-sub">按 可手搓实测 × 热度 × 人设契合 打分排序</div>
+            </div>
+            <button class="btn btn-primary" data-action="topics-refresh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
+              <span>立即全网抓取</span>
+            </button>
+          </div>
+          <div class="panel-body">
+            <div class="muted small" id="topicStatus"></div>
+            <div class="source-chips" id="sourceChips"></div>
+            <div class="topic-list" id="topicList" style="margin-top:14px">
+              <div class="skeleton" style="height:120px"></div>
+              <div class="skeleton" style="height:120px"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="stack">
+          <div class="panel">
+            <div class="panel-head"><h2 class="panel-title">人工灵感投喂</h2><span class="badge">BlueV / X榜单</span></div>
+            <div class="panel-body">
+              <div class="stack" style="gap:8px">
+                <input type="text" id="manualTitle" placeholder="选题标题或关键词" />
+                <input type="text" id="manualUrl" placeholder="推文 / 网站链接 https://..." />
+                <input type="text" id="manualNote" placeholder="备注：别人怎么写 / 打算怎么实测" />
+                <button class="btn btn-green" data-action="manual-add">加入雷达并重新打分</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2 class="panel-title">@xiping_ai 推荐 12 大热点站</h2></div>
+            <div class="panel-body"><div class="site-list" id="xipingSites"></div></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ VIEW · 账号数据复盘 ============ -->
+    <section id="view-analytics" class="view" aria-label="账号数据复盘">
+      <div class="stack">
+        <div class="panel panel-pad">
+          <div class="row between wrap" style="margin-bottom:12px">
+            <div style="min-width:0">
+              <h2 class="panel-title">导入官方 X Analytics CSV</h2>
+              <div class="panel-sub">X Premium 后台 → Analytics → Content → Export CSV</div>
+            </div>
+            <span class="badge badge-green badge-dot">100% 合规 · 零爬虫零封号</span>
+          </div>
+          <label class="dropzone" id="csvDropzone" for="csvFileInput">
+            <span class="dropzone-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            </span>
+            <span>
+              <strong>点击选择或拖拽官方导出的 CSV 文件到这里</strong>
+              <span class="muted small" style="display:block">自动关联 posts/*/meta.json 做选题归因，生成书签率 / 时段 / 赛道诊断</span>
+            </span>
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden />
+          </label>
+        </div>
+        <div id="analyticsContent" class="stack">
+          <div class="skeleton" style="height:90px"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script src="/static/circle_canvas.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
