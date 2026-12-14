@@ -7,6 +7,7 @@ node_modules/
 posts/*/02_lab/node_modules/
 posts/*/02_lab/sandbox_home/
 posts/*/02_lab/datasets/
+posts/*/02_lab/*.wav
 posts/*/03_assets/00_cover_bg.png
 
 # User private analytics CSVs & generated cache

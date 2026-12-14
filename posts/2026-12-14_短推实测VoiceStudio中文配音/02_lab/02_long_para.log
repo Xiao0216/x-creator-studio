@@ -1,0 +1,13 @@
+Loading weights:   0%|          | 0/313 [00:00<?, ?it/s]Loading weights:   4%|▍         | 13/313 [00:00<00:02, 126.40it/s]Loading weights:  16%|█▌        | 50/313 [00:00<00:00, 266.09it/s]Loading weights:  28%|██▊       | 89/313 [00:00<00:00, 316.49it/s]Loading weights:  41%|████      | 129/313 [00:00<00:00, 343.56it/s]Loading weights:  52%|█████▏    | 164/313 [00:00<00:00, 308.07it/s]Loading weights:  64%|██████▍   | 201/313 [00:00<00:00, 325.44it/s]Loading weights:  77%|███████▋  | 241/313 [00:00<00:00, 342.24it/s]Loading weights:  89%|████████▉ | 279/313 [00:00<00:00, 352.03it/s]Loading weights: 100%|██████████| 313/313 [00:00<00:00, 340.44it/s]
+Loading weights:   0%|          | 0/527 [00:00<?, ?it/s]Loading weights: 100%|██████████| 527/527 [00:00<00:00, 12619.74it/s]
+Loaded in 2.52s | mem={'rss_mb': 1842.0, 'mps_alloc_mb': 1662.5, 'mps_driver_mb': 2056.4}
+
+=== Mode A: Voice Design (instruct) 4句拼接 ===
+  [Design 1/4] 36字 | 40.57s -> 6.91s | -18.73 dB
+  [Design 2/4] 36字 | 31.68s -> 7.12s | -19.63 dB
+  [Design 3/4] 56字 | 52.29s -> 10.83s | -21.29 dB
+  [Design 4/4] 58字 | 55.18s -> 11.35s | -18.54 dB
+
+=== Mode B: Voice Clone (锁定音色 Prompt) 4句拼接 ===
+  参考音频编码耗时: 5.96s
+  [Clone  1/4] 36字 | 80.8s -> 6.79s | -19.48 dB

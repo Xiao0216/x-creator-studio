@@ -8,6 +8,7 @@
 
   /* ---------------------------------------------------------------- state */
   const VIEWS = {
+    shortpost: { zh: '每日短推检测', en: 'Daily Short Post' },
     circle: { zh: '互动拉升器', en: 'Interaction Circle' },
     publish: { zh: '长文发布台', en: 'Publish Studio' },
     topics: { zh: '热点选题雷达', en: 'Topic Radar' },
@@ -36,6 +37,11 @@
     hookEdits: {},
     circleTheme: 'cobalt',
     topics: [],
+    shortPosts: [],
+    spVariants: [],
+    spCurrentId: '',
+    spRepoUrl: '',
+    spThreadItems: [],
     busy: {},
   };
 
@@ -190,15 +196,16 @@
     const crumb = $('#viewCrumb');
     if (crumb) crumb.innerHTML = '<strong>' + esc(VIEWS[name].zh) + '</strong><span class="sep">/</span><span>' + esc(VIEWS[name].en) + '</span>';
     document.title = VIEWS[name].zh + ' · 𝕏 90-Day Studio (@Jinshen0716)';
+    if (name === 'shortpost') loadShortPosts();
     if (name === 'topics') loadTopics();
     if (name === 'analytics') loadAnalytics();
     if (name === 'circle' && studio) requestAnimationFrame(() => studio.resize());
   }
 
   function updateDayPill() {
-    const snapDay = state.snapshot && Number(state.snapshot.day);
-    const postDay = state.posts[0] && Number(state.posts[0].day);
-    const day = snapDay || postDay || 0;
+    const snapDay = (state.snapshot && Number(state.snapshot.day)) || 0;
+    const postDay = (state.posts[0] && Number(state.posts[0].day)) || 0;
+    const day = Math.max(snapDay, postDay);
     const total = (state.snapshot && Number(state.snapshot.totalDays)) || (state.posts[0] && Number(state.posts[0].totalDays)) || 90;
     $('#dayLabel').innerHTML = 'Day <b>' + esc(day || '?') + '</b> / ' + esc(total);
     $('#dayFill').style.width = Math.max(2, Math.min(100, (day / total) * 100)).toFixed(1) + '%';
@@ -954,10 +961,26 @@
       case 'topics-refresh': refreshTopics(el); break;
       case 'topic-create': createFromTopic(Number(el.dataset.idx)); break;
       case 'manual-add': addManualTopic(el); break;
+      // shortpost
+      case 'sp-inspect': inspectSpUrl(el); break;
+      case 'sp-generate': generateSpVariants(el); break;
+      case 'sp-use-variant': useSpVariant(Number(el.dataset.idx)); break;
+      case 'sp-split-link': splitSpLinks(); break;
+      case 'sp-save': saveSpCurrent(el); break;
+      case 'sp-copy-main': copyText($('#spMainText').value, '主推文已复制，去 X 直接粘！'); break;
+      case 'sp-copy-reply': copyText($('#spReplyText').value, '1 楼自评已复制'); break;
+      case 'sp-copy-thread': {
+        const idx = Number(el.dataset.idx);
+        const item = state.spThreadItems[idx];
+        if (item) copyText(item, '第 ' + (idx + 2) + ' 楼推文已复制');
+        break;
+      }
+      case 'sp-open-history': openSpHistoryItem(el.dataset.id); break;
       default: break;
     }
   }
 
+  let spAuditTimer = null;
   function onInput(e) {
     const t = e.target;
     if (t.id === 'hookText') {
@@ -966,6 +989,227 @@
     } else if (t.id === 'wbTeaser') {
       state.teaserEdits[state.teaserIdx] = t.value;
       updateTeaserCount();
+    } else if (t.id === 'spMainText') {
+      clearTimeout(spAuditTimer);
+      spAuditTimer = setTimeout(() => runLiveSpAudit(), 180);
+    }
+  }
+
+  /* ======================================================================
+     VIEW · 每日短推检测 + 生成 (Daily Short Post Auditor & Generator)
+     ====================================================================== */
+  async function loadShortPosts() {
+    try {
+      const data = await api('/api/short-posts');
+      state.shortPosts = Array.isArray(data.items) ? data.items : [];
+      renderSpHistory();
+      if (!$('#spMainText').value.trim() && state.shortPosts.length) {
+        openSpHistoryItem(state.shortPosts[0].id);
+      } else if ($('#spMainText').value.trim()) {
+        runLiveSpAudit();
+      }
+    } catch (err) {
+      toast('加载每日短推失败：' + err.message, 'error');
+    }
+  }
+
+  function renderSpHistory() {
+    const list = state.shortPosts || [];
+    $('#spHistoryCount').textContent = list.length + ' 条';
+    const wrap = $('#spHistoryList');
+    if (!list.length) {
+      wrap.innerHTML = '<div class="muted small">暂无已保存短推，右侧生成或粘贴内容保存即可归档。</div>';
+      return;
+    }
+    wrap.innerHTML = list.map((it) => {
+      const sc = it.audit ? it.audit.totalScore : '—';
+      const gr = it.audit ? it.audit.grade : '';
+      return '<div class="sp-history-item" data-action="sp-open-history" data-id="' + esc(it.id) + '">' +
+        '<div class="row between" style="margin-bottom:4px;"><span class="badge">' + esc(it.date || '') + '</span><span class="badge badge-green">' + esc(sc) + '分 ' + esc(gr) + '</span></div>' +
+        '<div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">' + esc(it.title || '每日短推') + '</div>' +
+        '<div class="muted small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc((it.mainText || '').replace(/\n/g, ' ').slice(0, 60)) + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openSpHistoryItem(id) {
+    const it = state.shortPosts.find((x) => x.id === id);
+    if (!it) return;
+    state.spCurrentId = it.id;
+    state.spRepoUrl = it.repoUrl || '';
+    state.spThreadItems = Array.isArray(it.threadItems) ? it.threadItems : [];
+    $('#spMainText').value = it.mainText || '';
+    $('#spReplyText').value = it.replyText || '';
+    $('#spRefUrl').value = it.sourceUrl || it.repoUrl || '';
+    renderSpThreadBox();
+    runLiveSpAudit();
+  }
+
+  function renderSpThreadBox() {
+    const box = $('#spThreadBox');
+    const items = state.spThreadItems || [];
+    if (!items.length) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'flex';
+    $('#spThreadList').innerHTML = items.map((txt, idx) =>
+      '<div class="sp-diag-box"><div class="row between" style="margin-bottom:6px;"><strong class="small">第 ' + (idx + 2) + ' 楼</strong><button class="btn btn-ghost btn-sm" data-action="sp-copy-thread" data-idx="' + idx + '">复制本楼</button></div><div style="white-space:pre-wrap;font-size:13px;color:#cbd5e1;">' + esc(txt) + '</div></div>'
+    ).join('');
+  }
+
+  async function runLiveSpAudit() {
+    const text = $('#spMainText').value;
+    try {
+      const res = await api('/api/short-posts/audit', { method: 'POST', body: { text } });
+      renderSpAuditResult(res.audit);
+    } catch {}
+  }
+
+  function renderSpAuditResult(a) {
+    if (!a) return;
+    const ring = $('#spScoreRing');
+    ring.className = 'sp-ring grade-' + String(a.grade || 'c').toLowerCase();
+    $('#spScoreNum').textContent = a.totalScore;
+    $('#spScoreGrade').textContent = a.grade + ' 级';
+    $('#spSubComp').textContent = a.subScores.compliance;
+    $('#spSubDeai').textContent = a.subScores.deAi;
+    $('#spSubRead').textContent = a.subScores.readability;
+    $('#spSubHook').textContent = a.subScores.hook;
+
+    const cc = $('#spCharCount');
+    cc.textContent = '字数 ' + a.charLength + ' · X 加权 ' + a.weightedLength + ' / 280';
+    cc.classList.toggle('over', a.weightedLength > 280);
+
+    const issuesEl = $('#spIssues');
+    if (!a.issues.length) {
+      issuesEl.innerHTML = '<div class="sp-ok-item">未发现合规降权或 AI 味问题，可以直接发！</div>';
+    } else {
+      issuesEl.innerHTML = a.issues.map((it) =>
+        '<div class="sp-issue sev-' + esc(it.severity) + '">' +
+          '<div style="font-weight:700;margin-bottom:2px;">[' + esc(it.category) + '] ' + (it.match ? '<code style="font-size:11.5px;">' + esc(it.match) + '</code>' : '') + '</div>' +
+          '<div style="color:#e2e8f0;">' + esc(it.reason) + '</div>' +
+          (it.fix ? '<div class="muted" style="margin-top:3px;">💡 ' + esc(it.fix) + '</div>' : '') +
+        '</div>'
+      ).join('');
+    }
+
+    const hiEl = $('#spHighlights');
+    hiEl.innerHTML = (a.highlights && a.highlights.length)
+      ? a.highlights.map((h) => '<div class="sp-ok-item">✓ ' + esc(h) + '</div>').join('')
+      : '<div class="muted small">补充实测数字与互动提问可大幅提升分数</div>';
+  }
+
+  async function inspectSpUrl(btn) {
+    const url = $('#spRefUrl').value.trim();
+    if (!url) return toast('请先粘贴推文或 GitHub 链接', 'warn');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await api('/api/short-posts/inspect-url', { method: 'POST', body: { url } });
+      const info = res.info || {};
+      const box = $('#spRefPreview');
+      box.style.display = 'block';
+      if (info.type === 'x-status') {
+        const gh = info.github;
+        if (gh) {
+          state.spRepoUrl = gh.url;
+          if (!$('#spTopic').value.trim()) $('#spTopic').value = gh.fullName + ' (' + Math.round((gh.stars || 0) / 1000 * 10) / 10 + '万星)';
+        }
+        box.innerHTML = '<strong>' + esc(info.authorName) + ' ' + esc(info.author) + '</strong> · ' +
+          (info.metrics?.views || 0).toLocaleString() + ' 浏览 / ' + (info.metrics?.bookmarks || 0) + ' 书签<br/>' +
+          esc((info.text || '').slice(0, 140)) + (gh ? '<br/>📦 关联开源：' + esc(gh.fullName) + ' · ' + esc(gh.license) : '');
+      } else if (info.type === 'github') {
+        state.spRepoUrl = info.url;
+        if (!$('#spTopic').value.trim()) $('#spTopic').value = info.fullName;
+        box.innerHTML = '<strong>' + esc(info.fullName) + '</strong> · ⭐ ' + (info.stars || 0).toLocaleString() + ' · ' + esc(info.license) + '<br/>' + esc(info.description || '');
+      } else {
+        box.textContent = '已识别链接：' + url;
+      }
+      toast('参考链接解析完成');
+    } catch (err) {
+      toast('解析失败：' + err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function generateSpVariants(btn) {
+    const topic = $('#spTopic').value.trim();
+    const sourceUrl = $('#spRefUrl').value.trim();
+    const verdict = $('#spVerdict').value.trim();
+    const metrics = $('#spMetrics').value.trim();
+    const pitfalls = $('#spPitfalls').value.trim();
+    if (!topic && !metrics) return toast('请至少填写测评对象或实测指标', 'warn');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await api('/api/short-posts/generate', {
+        method: 'POST',
+        body: { topic, sourceUrl, repoUrl: state.spRepoUrl, verdict, metrics, pitfalls, day: 4 },
+      });
+      state.spVariants = res.variants || [];
+      $('#spVariants').innerHTML = state.spVariants.map((v, i) =>
+        '<div class="sp-variant-card" data-action="sp-use-variant" data-idx="' + i + '">' +
+          '<div class="row between" style="margin-bottom:4px;"><strong style="font-size:13px;">' + esc(v.label) + '</strong><span class="badge badge-green">' + v.audit.totalScore + '分 · ' + v.audit.weightedLength + '/280</span></div>' +
+          '<div class="muted small" style="white-space:pre-wrap;max-height:72px;overflow:hidden;">' + esc(v.mainText) + '</div>' +
+        '</div>'
+      ).join('');
+      if (state.spVariants.length) useSpVariant(0);
+      toast('已生成 4 套过检测评短贴，点击任意卡片切换');
+    } catch (err) {
+      toast('生成失败：' + err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function useSpVariant(idx) {
+    const v = state.spVariants[idx];
+    if (!v) return;
+    state.spCurrentId = '';
+    state.spThreadItems = Array.isArray(v.threadItems) ? v.threadItems : [];
+    $('#spMainText').value = v.mainText || '';
+    $('#spReplyText').value = v.replyText || '';
+    renderSpThreadBox();
+    renderSpAuditResult(v.audit);
+  }
+
+  async function splitSpLinks() {
+    const text = $('#spMainText').value;
+    const res = await api('/api/short-posts/audit', { method: 'POST', body: { text } });
+    const sp = res.audit && res.audit.autoSplit;
+    if (!sp || !sp.extractedUrls || !sp.extractedUrls.length) return toast('主推文里已经没有外链啦', 'info');
+    $('#spMainText').value = sp.mainText;
+    const curReply = $('#spReplyText').value.trim();
+    $('#spReplyText').value = curReply ? curReply + '\n' + sp.extractedUrls.join('\n') : sp.replyText;
+    runLiveSpAudit();
+    toast('已把 ' + sp.extractedUrls.length + ' 个外链抽离到 1 楼防降权');
+  }
+
+  async function saveSpCurrent(btn) {
+    const mainText = $('#spMainText').value.trim();
+    if (!mainText) return toast('请先输入推文内容', 'warn');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await api('/api/short-posts/save', {
+        method: 'POST',
+        body: {
+          id: state.spCurrentId || undefined,
+          title: $('#spTopic').value.trim() || mainText.split('\n')[0].slice(0, 28),
+          sourceUrl: $('#spRefUrl').value.trim(),
+          repoUrl: state.spRepoUrl,
+          mainText,
+          replyText: $('#spReplyText').value.trim(),
+          threadItems: state.spThreadItems,
+        },
+      });
+      state.spCurrentId = res.item.id;
+      state.shortPosts = (res.history && res.history.items) || [];
+      renderSpHistory();
+      toast('今日短推已归档保存（' + res.item.audit.totalScore + '分）');
+    } catch (err) {
+      toast('保存失败：' + err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -983,7 +1227,8 @@
 
   /* ----------------------------------------------------------------- boot */
   async function boot() {
-    const savedTheme = lsGet(LS_THEME, 'cobalt');
+    const qp = new URLSearchParams(window.location.search);
+    const savedTheme = qp.get('theme') || lsGet(LS_THEME, 'cobalt');
     state.circleTheme = THEME_KEYS.includes(savedTheme) ? savedTheme : 'cobalt';
     const savedHook = lsGet(LS_HOOK, 'dataHook');
     state.hookKey = HOOKS.some((h) => h.key === savedHook) ? savedHook : 'dataHook';
@@ -995,8 +1240,8 @@
     initCircleStudio();
     renderHookBox();
 
-    const savedView = lsGet(LS_VIEW, 'circle');
-    switchView(VIEWS[savedView] ? savedView : 'circle');
+    const initialView = qp.get('view') || lsGet(LS_VIEW, 'circle');
+    switchView(VIEWS[initialView] ? initialView : 'circle');
 
     await Promise.allSettled([loadCircle(), loadPosts()]);
     prefetchLatestDetail();

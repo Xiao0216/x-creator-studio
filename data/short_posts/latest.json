@@ -1,0 +1,115 @@
+{
+  "updatedAt": "2026-12-14T08:00:40.139Z",
+  "items": [
+    {
+      "id": "2026-12-14_voicestudio_zh_punchy",
+      "date": "2026-12-14",
+      "title": "VoiceStudio 中文真机测评（精简高传播版）",
+      "sourceUrl": "https://x.com/0xzouzou/status/2132142999178260780",
+      "repoUrl": "https://github.com/debpalash/VoiceStudio",
+      "mainText": "真机在 M2 16GB 听测完 12.7 万星配音神器 VoiceStudio，直接交实测作业：\n\n• 多音字 8/9 对（仅「发卡」读成 qiǎ，但支持行内拼音 ZHE2 强纠）\n• 儿化音 6/7 自然，不拆字\n• 长段落踩坑：纯用「声音设计」每句都在变声！必须转「声音克隆」锁音色\n• 显存：PyTorch 版吃 ~3.8GB，切内置 GGUF Q4 仅 659MB\n\n注意默认模型是 CC-BY-NC 非商用！开源地址和完整实测放 1 楼，你们觉得中文配音最稳的是哪款？👇",
+      "replyText": "开源仓库放 1 楼（防主推降权）：\nhttps://github.com/debpalash/VoiceStudio\n\n补充一句：VoiceStudio 本体是个聚合壳子（AGPL-3.0），除了默认的 646 语言 OmniVoice（小米团队开源，CC-BY-NC 非商用），里面还能一键装 CosyVoice 3、IndexTTS 2.5、GPT-SoVITS、MLX-Audio 等 20+ 引擎。如果做中文长文/有声书，建议直接切 CosyVoice 3 或 IndexTTS 2.5！",
+      "threadItems": [],
+      "assets": [],
+      "audit": {
+        "totalScore": 96,
+        "grade": "S",
+        "weightedLength": 375,
+        "charLength": 241,
+        "firstLineLength": 48,
+        "subScores": {
+          "compliance": 100,
+          "deAi": 100,
+          "readability": 92,
+          "hook": 88
+        },
+        "issues": [
+          {
+            "severity": "tip",
+            "category": "长度折叠提醒",
+            "match": "X 加权 375 / 280",
+            "reason": "略超标准 280 折叠线（蓝标可发，但会显示「显示更多」），确保前 3 行足够抓人。",
+            "fix": "精简冗余修饰或拆成「主推结论 + 2楼实测细节」。"
+          }
+        ],
+        "highlights": [
+          "主推文不含外链，有利于 X 信息流自然冷启动推流",
+          "四维去 AI 味扫描 0 命中，表达自然像真人手写",
+          "短句分段清晰，移动端扫读节奏舒适",
+          "包含具体实测数字/硬核指标，可信度与收藏意愿高",
+          "带有自然互动收口，有利于撬动评论区讨论"
+        ],
+        "extractedUrls": [],
+        "autoSplit": {
+          "mainText": "真机在 M2 16GB 听测完 12.7 万星配音神器 VoiceStudio，直接交实测作业：\n\n• 多音字 8/9 对（仅「发卡」读成 qiǎ，但支持行内拼音 ZHE2 强纠）\n• 儿化音 6/7 自然，不拆字\n• 长段落踩坑：纯用「声音设计」每句都在变声！必须转「声音克隆」锁音色\n• 显存：PyTorch 版吃 ~3.8GB，切内置 GGUF Q4 仅 659MB\n\n注意默认模型是 CC-BY-NC 非商用！开源地址和完整实测放 1 楼，你们觉得中文配音最稳的是哪款？👇",
+          "replyText": "",
+          "extractedUrls": []
+        }
+      },
+      "savedAt": "2026-12-14T08:00:40.138Z"
+    },
+    {
+      "id": "2026-12-14_voicestudio_zh_single",
+      "date": "2026-12-14",
+      "title": "VoiceStudio 中文真机测评（单推+1楼链接）",
+      "sourceUrl": "https://x.com/0xzouzou/status/2132142999178260780",
+      "repoUrl": "https://github.com/debpalash/VoiceStudio",
+      "mainText": "刷爆时间线的 12.7 万星本地配音神器 VoiceStudio，我刚在 Apple M2 16GB 真机听测完中文，直接报结果（不吹不黑）：\n\n• 多音字：9 处地狱句裸测对 8 个（银行行长/重新/重重全对），只翻车「发卡」读成 qiǎ；但支持行内大写拼音纠音（ZHE2/SHE2/ZHE1 实测 3/3 全对）\n• 儿化音：7 连测对 6 个（这事儿/小玩意儿都很自然），「聊聊儿」微卡顿\n• 长段落：大坑！纯用「声音设计」配 185 字长段，每切一句都在换主播变声！必须先捏 3–5 秒样音再切「声音克隆」锁死音色，或换内置的 CosyVoice 3 / IndexTTS 2.5\n• 显存/内存：默认 PyTorch 版在 M2 吃 3.3~4.0GB 统一内存（40字约 8.5~15s）；低配机可切内置 GGUF（Q4 仅 ~659MB / Q8 ~945MB）\n\n最大隐藏坑：默认 OmniVoice 权重是 CC-BY-NC 非商用，接单千万别直接用！国内下模型记得挂 hf-mirror。\n\n你们用过中文最稳的本地配音是哪款？开源地址放 1 楼 👇",
+      "replyText": "开源仓库放 1 楼（防主推降权）：\nhttps://github.com/debpalash/VoiceStudio\n\n补充一句：VoiceStudio 本体是个聚合壳子（AGPL-3.0），除了默认的 646 语言 OmniVoice（小米团队开源，CC-BY-NC 非商用），里面还能一键装 CosyVoice 3、IndexTTS 2.5、GPT-SoVITS、MLX-Audio 等 20+ 引擎。如果做中文长文/有声书，建议直接切 CosyVoice 3 或 IndexTTS 2.5！",
+      "threadItems": [
+        "【2/3】大家最怕的中文细节，我录了 4 段真机 WAV 逐字听完：\n• 多音字（9处）：银行行长/这行不行/重新/重重困难/发牢骚/藏着全对，「发卡」翻车读 qiǎ；但官方支持行内拼音强纠（打ZHE2/SHE2本/ZHE1腾 实测 3/3 全对）\n• 儿化音（7处）：这事儿/哪儿/小玩意儿/一会儿/一块儿都自然不拆字，「聊聊儿」略卡\n• 185字长段：不切句直接塞 MPS 卡死 >4 分钟；切句后纯用「声音设计」4 句变了 4 个主播！正确姿势是先捏 3–5 秒样音，转「声音克隆」锁音色再配长文。",
+        "【3/3】显存/内存实测 + 两个搬运帖没提的大坑：\n• Apple M2 16GB（PyTorch fp16）：模型 3.1GB，实测吃 1.1~1.8GB RSS + 2.17GB MPS 显存（共 ~3.8GB），40字短句 8.5~15s（克隆 7.75s 样音单句涨到 80.8s，样音越短越快）\n• 低显存方案：内置 OmniVoice-GGUF，Q4 仅 ~659MB / Q8 ~945MB / BF16 ~1.6GB\n• 隐藏坑 1：默认 OmniVoice 权重 CC-BY-NC 非商用！商用去模型库换引擎\n• 隐藏坑 2：国内下权重需配 HF_ENDPOINT=https://hf-mirror.com\n\n开源仓库：https://github.com/debpalash/VoiceStudio"
+      ],
+      "assets": [],
+      "audit": {
+        "totalScore": 88,
+        "grade": "A",
+        "weightedLength": 747,
+        "charLength": 485,
+        "firstLineLength": 71,
+        "subScores": {
+          "compliance": 100,
+          "deAi": 100,
+          "readability": 62,
+          "hook": 78
+        },
+        "issues": [
+          {
+            "severity": "warn",
+            "category": "长度折叠提醒",
+            "match": "X 加权 747 / 280",
+            "reason": "超过 560 加权字符，手机信息流会被折叠，适合拆成 2–3 条精华 Thread。",
+            "fix": "精简冗余修饰或拆成「主推结论 + 2楼实测细节」。"
+          },
+          {
+            "severity": "warn",
+            "category": "排版呼吸感",
+            "match": "• 长段落：大坑！纯用「声音设计」配 185 字长段，每...",
+            "reason": "有 2 段超过 90 字未换行，手机端阅读压迫感强，容易划走。",
+            "fix": "每 1–2 句空一行，关键实测指标用「•」要点列出。"
+          },
+          {
+            "severity": "tip",
+            "category": "首行钩子过长",
+            "match": "刷爆时间线的 12.7 万星本地配音神器 VoiceStudio...",
+            "reason": "首行 71 字偏长，手机端容易换行削弱冲击力。",
+            "fix": "把最反常识或最有结果的 1 句话压在 25 字以内放第一行。"
+          }
+        ],
+        "highlights": [
+          "主推文不含外链，有利于 X 信息流自然冷启动推流",
+          "四维去 AI 味扫描 0 命中，表达自然像真人手写",
+          "包含具体实测数字/硬核指标，可信度与收藏意愿高",
+          "带有自然互动收口，有利于撬动评论区讨论"
+        ],
+        "extractedUrls": [],
+        "autoSplit": {
+          "mainText": "刷爆时间线的 12.7 万星本地配音神器 VoiceStudio，我刚在 Apple M2 16GB 真机听测完中文，直接报结果（不吹不黑）：\n\n• 多音字：9 处地狱句裸测对 8 个（银行行长/重新/重重全对），只翻车「发卡」读成 qiǎ；但支持行内大写拼音纠音（ZHE2/SHE2/ZHE1 实测 3/3 全对）\n• 儿化音：7 连测对 6 个（这事儿/小玩意儿都很自然），「聊聊儿」微卡顿\n• 长段落：大坑！纯用「声音设计」配 185 字长段，每切一句都在换主播变声！必须先捏 3–5 秒样音再切「声音克隆」锁死音色，或换内置的 CosyVoice 3 / IndexTTS 2.5\n• 显存/内存：默认 PyTorch 版在 M2 吃 3.3~4.0GB 统一内存（40字约 8.5~15s）；低配机可切内置 GGUF（Q4 仅 ~659MB / Q8 ~945MB）\n\n最大隐藏坑：默认 OmniVoice 权重是 CC-BY-NC 非商用，接单千万别直接用！国内下模型记得挂 hf-mirror。\n\n你们用过中文最稳的本地配音是哪款？开源地址放 1 楼 👇",
+          "replyText": "",
+          "extractedUrls": []
+        }
+      },
+      "savedAt": "2026-12-14T08:00:40.133Z"
+    }
+  ]
+}

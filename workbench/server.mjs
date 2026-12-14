@@ -26,6 +26,13 @@ import {
   refreshCircleSnapshot,
   togglePinPeer,
 } from '../scripts/fetch_circle.mjs';
+import {
+  auditShortPost,
+  generateShortPostVariants,
+  inspectReferenceUrl,
+  loadShortPostsHistory,
+  saveShortPostRecord,
+} from '../scripts/audit_post.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -366,6 +373,39 @@ const server = http.createServer(async (req, res) => {
       const outPath = path.join(exportsDir, safeName);
       fs.writeFileSync(outPath, Buffer.from(m[1], 'base64'));
       sendJson(res, 200, { ok: true, path: outPath });
+      return;
+    }
+
+    // API: Daily Short-Post Pre-Flight Auditor & Generator
+    if (req.method === 'GET' && pathname === '/api/short-posts') {
+      sendJson(res, 200, loadShortPostsHistory());
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/short-posts/audit') {
+      const { text, isReply } = JSON.parse(await readBody(req));
+      sendJson(res, 200, { ok: true, audit: auditShortPost(text, { isReply }) });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/short-posts/inspect-url') {
+      const { url } = JSON.parse(await readBody(req));
+      const info = await inspectReferenceUrl(url);
+      sendJson(res, 200, { ok: true, info });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/short-posts/generate') {
+      const body = JSON.parse(await readBody(req));
+      const variants = generateShortPostVariants(body);
+      sendJson(res, 200, { ok: true, variants });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/short-posts/save') {
+      const body = JSON.parse(await readBody(req));
+      const saved = saveShortPostRecord(body);
+      sendJson(res, 200, { ok: true, item: saved, history: loadShortPostsHistory() });
       return;
     }
 

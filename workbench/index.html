@@ -24,6 +24,10 @@
 
     <nav class="nav">
       <div class="nav-label">Workspace</div>
+      <button class="nav-item" data-view="shortpost" title="每日短推检测">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span class="nav-text">每日短推检测</span><span class="nav-dot"></span>
+      </button>
       <button class="nav-item" data-view="publish" title="长文发布台">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.1 2.1 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>
         <span class="nav-text">长文发布台</span><span class="nav-dot"></span>
@@ -78,6 +82,119 @@
         </button>
       </div>
     </header>
+
+    <!-- ============ VIEW · 每日短推检测 + 生成 ============ -->
+    <section id="view-shortpost" class="view" aria-label="每日短推检测与生成">
+      <div class="shortpost-grid">
+        <div class="stack">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">发帖前实时体检台<small style="margin-left:8px;color:var(--muted);font-weight:500;">Pre-Flight Auditor</small></h2>
+                <div class="panel-sub">实时检测 X 算法降权风险 · 四维去 AI 味 · X 官方加权字数 · 实测硬指标</div>
+              </div>
+              <div class="row wrap">
+                <button class="btn btn-ghost btn-sm" data-action="sp-split-link" title="把主推里的外链自动抽离到 1 楼自评防降权">抽离外链到 1 楼</button>
+                <button class="btn btn-green btn-sm" data-action="sp-save">保存今日短推</button>
+                <button class="btn btn-primary btn-sm" data-action="sp-copy-main">一键复制主推</button>
+              </div>
+            </div>
+            <div class="panel-body stack" style="gap:12px;">
+              <div class="sp-score-bar" id="spScoreBar">
+                <div class="sp-ring" id="spScoreRing"><span id="spScoreNum">—</span><small id="spScoreGrade">待检</small></div>
+                <div class="sp-subscores" id="spSubScores">
+                  <div class="sp-metric"><span>X 合规防降权</span><strong id="spSubComp">—</strong></div>
+                  <div class="sp-metric"><span>四维去 AI 味</span><strong id="spSubDeai">—</strong></div>
+                  <div class="sp-metric"><span>手机端呼吸感</span><strong id="spSubRead">—</strong></div>
+                  <div class="sp-metric"><span>钩子与硬指标</span><strong id="spSubHook">—</strong></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="row between" style="margin-bottom:6px;">
+                  <span class="small muted">主推文正文（直接编辑即时重新打分）</span>
+                  <span class="char-count" id="spCharCount">X 加权 0 / 280</span>
+                </div>
+                <textarea id="spMainText" rows="9" placeholder="把你要发的短推文粘在这里，或从右侧一键生成测评短贴…"></textarea>
+              </div>
+
+              <div>
+                <div class="row between" style="margin-bottom:6px;">
+                  <span class="small muted">1 楼自评 / 补充链接区（放 GitHub 或原帖链接防主推降权）</span>
+                  <button class="btn btn-ghost btn-sm" data-action="sp-copy-reply">复制 1 楼自评</button>
+                </div>
+                <textarea id="spReplyText" rows="3" placeholder="放开源链接、音频实测说明或互动引导…"></textarea>
+              </div>
+
+              <div id="spThreadBox" style="display:none;" class="stack">
+                <div class="row between">
+                  <span class="small muted">Thread 后续楼层（2/3、3/3）</span>
+                </div>
+                <div id="spThreadList" class="stack"></div>
+              </div>
+
+              <div class="sp-diag-grid">
+                <div class="sp-diag-box">
+                  <div class="sp-diag-head">⚠️ 风险与 AI 味诊断</div>
+                  <div id="spIssues" class="sp-diag-list"><div class="muted small">输入内容后实时显示诊断结果</div></div>
+                </div>
+                <div class="sp-diag-box">
+                  <div class="sp-diag-head">✅ 已通过亮点</div>
+                  <div id="spHighlights" class="sp-diag-list"><div class="muted small">等待检测…</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">已归档每日短推</h2>
+              <span class="badge" id="spHistoryCount">0 条</span>
+            </div>
+            <div class="panel-body">
+              <div id="spHistoryList" class="sp-history-list"><div class="muted small">暂无已保存短推</div></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="stack">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">每日测评短贴生成器</h2>
+              <span class="badge badge-cobalt">自动过检</span>
+            </div>
+            <div class="panel-body stack" style="gap:10px;">
+              <div>
+                <label class="small muted" for="spRefUrl">参考推文 / GitHub 链接（可选，点解析自动抓取）</label>
+                <div class="row" style="margin-top:6px;">
+                  <input type="text" id="spRefUrl" placeholder="https://x.com/... 或 https://github.com/..." />
+                  <button class="btn btn-ghost btn-sm" data-action="sp-inspect">解析</button>
+                </div>
+                <div id="spRefPreview" class="sp-ref-preview" style="display:none;"></div>
+              </div>
+              <div>
+                <label class="small muted" for="spTopic">测评对象名称</label>
+                <input type="text" id="spTopic" placeholder="例如：VoiceStudio (12.7万星本地配音)" style="margin-top:4px;" />
+              </div>
+              <div>
+                <label class="small muted" for="spVerdict">一句话真实总评</label>
+                <input type="text" id="spVerdict" placeholder="例如：本地免费能打，但中文默认引擎有明显短板" style="margin-top:4px;" />
+              </div>
+              <div>
+                <label class="small muted" for="spMetrics">实测硬指标（每行 1 条，如显存/耗时/中文表现）</label>
+                <textarea id="spMetrics" rows="4" placeholder="Apple M2 16GB 实测峰值内存 4.2GB&#10;多音字 8/10 准确，儿化音偏书面&#10;180字长段后半段音色稳定" style="margin-top:4px;"></textarea>
+              </div>
+              <div>
+                <label class="small muted" for="spPitfalls">避坑 / 劝退点（每行 1 条）</label>
+                <textarea id="spPitfalls" rows="3" placeholder="默认 OmniVoice 模型是 CC-BY-NC 非商用&#10;8GB 内存设备跑 PyTorch 版会卡顿，建议切 GGUF Q4" style="margin-top:4px;"></textarea>
+              </div>
+              <button class="btn btn-primary" data-action="sp-generate">⚡ 生成 4 套过检测评短贴</button>
+              <div id="spVariants" class="stack" style="gap:8px;margin-top:4px;"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
 
     <!-- ============ VIEW · 互动拉升器 ============ -->
     <section id="view-circle" class="view" aria-label="互动拉升器">

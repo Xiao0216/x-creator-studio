@@ -1,0 +1,22 @@
+=== 环境: Apple M2 16GB | PyTorch 2.8.0 | device=mps | dtype=torch.float16 ===
+基线内存: {'rss_mb': 330.1, 'mps_alloc_mb': 0.0, 'mps_driver_mb': 0.4}
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 13 files:  69%|██████▉   | 9/13 [00:00<00:00, 10.30it/s]Fetching 13 files:  85%|████████▍ | 11/13 [00:01<00:00,  5.30it/s]Fetching 13 files:  92%|█████████▏| 12/13 [00:02<00:00,  4.60it/s]Fetching 13 files: 100%|██████████| 13/13 [00:09<00:00,  1.51s/it]Fetching 13 files: 100%|██████████| 13/13 [00:09<00:00,  1.31it/s]
+Loading weights:   0%|          | 0/313 [00:00<?, ?it/s]Loading weights:   0%|          | 1/313 [00:00<00:58,  5.35it/s]Loading weights:  14%|█▍        | 44/313 [00:00<00:01, 185.57it/s]Loading weights:  28%|██▊       | 89/313 [00:00<00:00, 264.81it/s]Loading weights:  41%|████      | 128/313 [00:00<00:00, 306.07it/s]Loading weights:  52%|█████▏    | 162/313 [00:00<00:00, 205.30it/s]Loading weights:  61%|██████    | 190/313 [00:00<00:00, 184.64it/s]Loading weights:  71%|███████   | 223/313 [00:01<00:00, 215.47it/s]Loading weights:  82%|████████▏ | 257/313 [00:01<00:00, 242.54it/s]Loading weights:  93%|█████████▎| 290/313 [00:01<00:00, 261.46it/s]Loading weights: 100%|██████████| 313/313 [00:01<00:00, 235.03it/s]
+Loading weights:   0%|          | 0/527 [00:00<?, ?it/s]Loading weights: 100%|██████████| 527/527 [00:00<00:00, 9867.41it/s]
+模型加载完成: 15.73s | 内存快照: {'rss_mb': 1117.7, 'mps_alloc_mb': 1652.5, 'mps_driver_mb': 2056.4}
+generate() 签名: (text: Union[str, list[str]], language: Union[str, list[str], NoneType] = None, ref_text: Union[str, list[str], NoneType] = None, ref_audio: Union[str, list[str], tuple[torch.Tensor, int], list[tuple[torch.Tensor, int]], NoneType] = None, voice_clone_prompt: Union[omnivoice.models.omnivoice.VoiceClonePrompt, list[omnivoice.models.omnivoice.VoiceClonePrompt], NoneType] = None, instruct: Union[str, list[str], NoneType] = None, duration: Union[float, list[Optional[float]], NoneType] = None, speed: Union[float, list[Optional[float]], NoneType] = None, generation_config: Optional[omnivoice.models.omnivoice.OmniVoiceGenerationConfig] = None, normalize_text: bool = False, **kwargs) -> list[numpy.ndarray]
+
+--- [1/4] 中文多音字裸测（9处高频易错，不加拼音标注） ---
+  生成耗时: 14.95s | 音频时长: 7.75s | RTF: 1.929 | RSS: 1213.1 MB | MPS Driver: 2078.7 MB
+  三段音量(dB): {'start_third': np.float64(-18.82), 'mid_third': np.float64(-19.4), 'end_third': np.float64(-19.59)} | 首尾漂移: 0.77 dB
+
+--- [2/4] 中文多音字官方拼音纠音测试（ZHE2 / SHE2 / ZHE1） ---
+  生成耗时: 8.56s | 音频时长: 5.44s | RTF: 1.574 | RSS: 1263.0 MB | MPS Driver: 2118.7 MB
+  三段音量(dB): {'start_third': np.float64(-17.92), 'mid_third': np.float64(-19.69), 'end_third': np.float64(-20.05)} | 首尾漂移: 2.13 dB
+
+--- [3/4] 中文儿化音与口语自然度（7处连续儿化音） ---
+  生成耗时: 10.25s | 音频时长: 6.45s | RTF: 1.589 | RSS: 1332.9 MB | MPS Driver: 2174.8 MB
+  三段音量(dB): {'start_third': np.float64(-18.15), 'mid_third': np.float64(-19.2), 'end_third': np.float64(-17.58)} | 首尾漂移: 0.57 dB
+
+--- [4/4] 185字长段落语气与节奏稳定性 ---

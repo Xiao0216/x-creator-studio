@@ -27,6 +27,7 @@
     "workbench": "node workbench/server.mjs",
     "fetch-topics": "node scripts/fetch_topics.mjs",
     "fetch-circle": "node scripts/fetch_circle.mjs",
+    "audit-post": "node scripts/audit_post.mjs",
     "new-post": "node scripts/new_post.mjs",
     "analyze-csv": "node scripts/analyze_csv.mjs",
     "render-cover": "node scripts/render_cover.mjs",
