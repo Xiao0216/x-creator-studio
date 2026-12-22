@@ -1,0 +1,37 @@
+{
+  "version": "v1",
+  "locks": 75,
+  "strands": 75,
+  "collections": {
+    "HushAi_Hair": {
+      "triangles": 67904,
+      "objects": 151
+    },
+    "HushAi_Head": {
+      "triangles": 26492,
+      "objects": 9
+    },
+    "HushAi_Eyes": {
+      "triangles": 11848,
+      "objects": 20
+    },
+    "HushAi_Accessories": {
+      "triangles": 8168,
+      "objects": 14
+    },
+    "HushAi_Clothes": {
+      "triangles": 31592,
+      "objects": 20
+    },
+    "HushAi_Sneakers": {
+      "triangles": 24928,
+      "objects": 44
+    },
+    "XiaoYi_Cat": {
+      "triangles": 35000,
+      "objects": 48
+    }
+  },
+  "triangles": 205932,
+  "objects": 306
+}

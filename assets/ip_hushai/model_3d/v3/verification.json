@@ -1,0 +1,89 @@
+{
+  "color": {
+    "collections": {
+      "HushAi_Hair": 317680,
+      "HushAi_Head": 43372,
+      "HushAi_Eyes": 15824,
+      "HushAi_Accessories": 8656,
+      "HushAi_Clothes": 70384,
+      "HushAi_Sneakers": 31760,
+      "XiaoYi_Cat": 46548
+    },
+    "bytes": 4671252,
+    "samples": 40
+  },
+  "clay": {
+    "collections": {
+      "HushAi_Hair": 317680,
+      "HushAi_Head": 43372,
+      "HushAi_Eyes": 15824,
+      "HushAi_Accessories": 8656,
+      "HushAi_Clothes": 70384,
+      "HushAi_Sneakers": 31760,
+      "XiaoYi_Cat": 46548
+    },
+    "bytes": 4678712,
+    "samples": 40
+  },
+  "glb": {
+    "triangles": 534224,
+    "vertices": 270450,
+    "meshes": 49,
+    "materials": [
+      "Roots",
+      "Azure",
+      "Light",
+      "Navy",
+      "Skin • blush",
+      "Skin",
+      "Ear",
+      "Lip",
+      "Sclera",
+      "Brow",
+      "Iris",
+      "Honey",
+      "Pupil",
+      "Gold",
+      "Glint",
+      "Lash",
+      "Fold",
+      "Porcelain",
+      "Vent",
+      "Band",
+      "Steel",
+      "Dial",
+      "Jersey",
+      "Rib",
+      "Cargo",
+      "Seam",
+      "Flap",
+      "Tread",
+      "Sole",
+      "Trim",
+      "Leather",
+      "Blue",
+      "Cream",
+      "Cream • blush",
+      "Peach",
+      "Deep",
+      "Sapphire",
+      "Sky",
+      "Whisker",
+      "Rose"
+    ],
+    "groups": [
+      "HushAi_Accessories",
+      "HushAi_Clothes",
+      "HushAi_Eyes",
+      "HushAi_Hair",
+      "HushAi_Head",
+      "HushAi_Sneakers",
+      "XiaoYi_Cat"
+    ],
+    "vertex_color": [
+      "HushAi_Head | 01 • sculpt / cheek + orbital depressions",
+      "XiaoYi_Cat | XiaoYi • face"
+    ],
+    "bytes": 10973888
+  }
+}
