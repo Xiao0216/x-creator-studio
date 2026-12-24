@@ -76,25 +76,42 @@ export function renderCover({ postDir, bgPath, outPath, overrides = {} }) {
   const dayPadded = String(day).padStart(2, '0');
 
   const seriesTop = overrides.seriesTop || meta.cover?.seriesTop || 'X · 90天手搓公开实验';
+  const authorTag = overrides.author || meta.cover?.author || 'HushAI';
   const mainTitle = overrides.mainTitle || meta.cover?.mainTitle || meta.shortTitle || '本地硬核实测';
-  const subEn = overrides.subEn || meta.cover?.subEn || 'LOCAL HANDS-ON BENCHMARK';
+  const subEn = overrides.subEn || meta.cover?.subEn || 'HANDS-ON DEEP DIVE';
   const subZh = overrides.subZh || meta.cover?.subZh || meta.articleTitle || '';
-  const footerEn = overrides.footerEn || meta.cover?.footerEn || `LOCAL WORKBENCH BENCHMARK | DAY ${day} OF ${totalDays}`;
+  const rawFooter = overrides.footerEn || meta.cover?.footerEn || `LOCAL WORKBENCH BENCHMARK | DAY ${day} OF ${totalDays}`;
+  const footerEn = /hushai/i.test(rawFooter) ? rawFooter : `${authorTag.toUpperCase()} | ${rawFooter}`;
 
   const bgDataUri = toDataUri(resolvedBg);
+  const brushZhFont = path.join(ROOT, 'assets', 'fonts', 'MaShanZheng-Regular.ttf');
+  const brushEnFont = path.join(ROOT, 'assets', 'fonts', 'CaveatBrush-Regular.ttf');
+  const fontFaceCss = [
+    fs.existsSync(brushZhFont)
+      ? `@font-face { font-family: "CoverBrushZH"; src: url("file://${brushZhFont}") format("truetype"); font-weight: 400 900; font-display: block; }`
+      : '',
+    fs.existsSync(brushEnFont)
+      ? `@font-face { font-family: "CoverBrushEN"; src: url("file://${brushEnFont}") format("truetype"); font-weight: 400 900; font-display: block; }`
+      : '',
+  ].filter(Boolean).join('\n  ');
+
+  const zhLen = Array.from(mainTitle).length;
+  const mainFontSize = zhLen <= 5 ? '164px' : zhLen === 6 ? '154px' : zhLen === 7 ? '134px' : '116px';
+  const subZhFontSize = Array.from(subZh).length > 26 ? '27px' : '31px';
 
   const html = `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
 <style>
+  ${fontFaceCss}
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 2000px;
     height: 800px;
     overflow: hidden;
     background: #1d44a8;
-    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-family: "PingFang SC", "Hiragino Sans GB", "SF Pro Display", "Microsoft YaHei", sans-serif;
   }
   .canvas {
     position: relative;
@@ -111,7 +128,7 @@ export function renderCover({ postDir, bgPath, outPath, overrides = {} }) {
     background: ${
       usingMasterFallback
         ? 'linear-gradient(90deg, #1b429d 0%, #224cb2 48%, #2856c2 55%, rgba(40, 86, 194, 0.0) 60%)'
-        : 'linear-gradient(90deg, rgba(18, 42, 108, 0.72) 0%, rgba(24, 54, 134, 0.42) 45%, rgba(24, 54, 134, 0) 62%)'
+        : 'linear-gradient(90deg, rgba(16, 39, 102, 0.72) 0%, rgba(24, 54, 134, 0.36) 44%, rgba(24, 54, 134, 0) 60%)'
     };
   }
   .grid-overlay {
@@ -130,23 +147,38 @@ export function renderCover({ postDir, bgPath, outPath, overrides = {} }) {
   .content {
     position: relative;
     z-index: 2;
-    width: 1120px;
+    width: 1140px;
     height: 800px;
-    padding: 88px 0 70px 136px;
+    padding: 82px 0 64px 136px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    color: #f6f3e8;
+    color: #fdf8ea;
   }
   .top-series {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 16px;
     font-size: 46px;
     font-weight: 700;
     letter-spacing: 2px;
-    color: #f7f4ea;
-    text-shadow: 0 4px 18px rgba(10, 22, 60, 0.4);
+    color: #fdf8ea;
+    text-shadow: 0 4px 18px rgba(10, 22, 60, 0.42);
+  }
+  .author-pill {
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #ffffff;
+    text-shadow: none;
   }
   .x-mark {
     display: inline-flex;
@@ -159,34 +191,36 @@ export function renderCover({ postDir, bgPath, outPath, overrides = {} }) {
   .day-row {
     display: flex;
     align-items: baseline;
-    gap: 28px;
-    margin-top: 14px;
+    gap: 26px;
+    margin-top: 22px;
   }
   .day-text {
-    font-family: "Brush Script MT", "Snell Roundhand", "Chalkboard SE", "Marker Felt", cursive;
-    font-size: 138px;
+    font-family: "CoverBrushEN", "Brush Script MT", "Marker Felt", cursive;
+    font-size: 162px;
     font-weight: 700;
-    line-height: 1;
-    color: #fdf9ec;
-    text-shadow: 0 8px 28px rgba(10, 22, 60, 0.38);
+    line-height: 0.92;
+    color: #fdf8ea;
+    text-shadow: 0 8px 26px rgba(8, 20, 56, 0.44);
     letter-spacing: 1px;
+    transform: skewX(-5deg);
+    transform-origin: left bottom;
   }
   .progress-wrap {
     display: flex;
     align-items: center;
-    gap: 14px;
-    transform: translateY(-10px);
+    gap: 12px;
+    transform: translateY(-16px);
   }
   .progress-dot {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
-    background: #fdf9ec;
-    box-shadow: 0 0 12px rgba(255,255,255,0.65);
+    background: #fdf8ea;
+    box-shadow: 0 0 12px rgba(255,255,255,0.7);
   }
   .progress-track {
-    width: 120px;
-    height: 8px;
+    width: 124px;
+    height: 7px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.28);
     overflow: hidden;
@@ -195,55 +229,62 @@ export function renderCover({ postDir, bgPath, outPath, overrides = {} }) {
     height: 100%;
     width: ${pct.toFixed(1)}%;
     border-radius: 999px;
-    background: #fdf9ec;
+    background: #fdf8ea;
   }
   .progress-label {
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 600;
     letter-spacing: 1px;
     color: rgba(246, 243, 232, 0.88);
     font-variant-numeric: tabular-nums;
   }
   .main-title {
-    margin-top: 10px;
-    font-family: "Xingkai SC", "STXingkai", "HanziPen SC", "Kaiti SC", "PingFang SC", serif;
-    font-size: ${mainTitle.length > 7 ? '118px' : '142px'};
-    font-weight: 800;
-    line-height: 1.08;
+    margin-top: 14px;
+    font-family: "CoverBrushZH", "Xingkai SC", "STXingkai", "Kaiti SC", "PingFang SC", serif;
+    font-size: ${mainFontSize};
+    font-weight: 400;
+    line-height: 1.02;
     letter-spacing: 4px;
-    color: #fdf9ec;
-    text-shadow: 0 10px 30px rgba(10, 22, 60, 0.45);
-    max-width: 960px;
+    color: #fdf8ea;
+    -webkit-text-stroke: 1.8px rgba(253, 248, 234, 0.42);
+    paint-order: stroke fill;
+    text-shadow: 0 10px 28px rgba(8, 20, 56, 0.5);
+    max-width: 980px;
+    white-space: nowrap;
+  }
+  .sub-en {
+    margin-top: 10px;
+    margin-left: 146px;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: #eef3ff;
+    text-shadow: 0 3px 12px rgba(8, 20, 56, 0.42);
     white-space: nowrap;
   }
   .bottom-block {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-  }
-  .sub-en {
-    font-size: 31px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: #eef2ff;
-    opacity: 0.96;
+    gap: 10px;
+    padding-bottom: 4px;
   }
   .sub-zh {
-    font-size: 36px;
-    font-weight: 600;
-    color: rgba(245, 247, 255, 0.94);
-    letter-spacing: 1px;
-    max-width: 920px;
-    line-height: 1.35;
+    font-size: ${subZhFontSize};
+    font-weight: 500;
+    color: rgba(245, 248, 255, 0.94);
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+    line-height: 1.3;
+    text-shadow: 0 2px 10px rgba(8, 20, 56, 0.36);
   }
   .footer-en {
-    margin-top: 4px;
-    font-size: 23px;
+    font-size: 20px;
     font-weight: 500;
-    letter-spacing: 2.5px;
+    letter-spacing: 2.2px;
     text-transform: uppercase;
-    color: rgba(226, 234, 255, 0.72);
+    color: rgba(218, 228, 255, 0.76);
+    white-space: nowrap;
   }
 </style>
 </head>
@@ -253,7 +294,11 @@ export function renderCover({ postDir, bgPath, outPath, overrides = {} }) {
     <div class="grid-overlay"></div>
     <div class="content">
       <div>
-        <div class="top-series"><span class="x-mark">𝕏</span><span>${escapeHtml(seriesTop.replace(/^X\s*·?\s*/i, '· '))}</span></div>
+        <div class="top-series">
+          <span class="x-mark">𝕏</span>
+          <span>${escapeHtml(seriesTop.replace(/^X\s*·?\s*/i, '· '))}</span>
+          <span class="author-pill">${escapeHtml(authorTag)}</span>
+        </div>
         <div class="day-row">
           <div class="day-text">Day ${day}/${totalDays}</div>
           <div class="progress-wrap">
@@ -263,9 +308,9 @@ export function renderCover({ postDir, bgPath, outPath, overrides = {} }) {
           </div>
         </div>
         <div class="main-title">${escapeHtml(mainTitle)}</div>
+        <div class="sub-en">${escapeHtml(subEn)}</div>
       </div>
       <div class="bottom-block">
-        <div class="sub-en">${escapeHtml(subEn)}</div>
         <div class="sub-zh">${escapeHtml(subZh)}</div>
         <div class="footer-en">${escapeHtml(footerEn)}</div>
       </div>
@@ -311,9 +356,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       overrides: {
         day: args.day,
         totalDays: args['total-days'],
-        mainTitle: args.main,
-        subEn: args['sub-en'],
-        subZh: args['sub-zh'],
+        author: args.author,
+        mainTitle: args.main || args.title,
+        subEn: args['sub-en'] || args.en,
+        subZh: args['sub-zh'] || args.subtitle,
         footerEn: args.footer,
       },
     });

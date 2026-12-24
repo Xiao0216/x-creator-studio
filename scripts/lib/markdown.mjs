@@ -79,6 +79,117 @@ function stripQuotes(s) {
 }
 
 /**
+ * Safely update article title inside YAML frontmatter and/or the first real ATX H1
+ * OUTSIDE fenced code blocks (``` / ~~~). Never corrupts `# comment` inside code blocks!
+ */
+export function syncMarkdownTitle(rawMd = '', nextTitle = '') {
+  const cleanTitle = String(nextTitle || '').trim();
+  const normalized = String(rawMd || '').replace(/\r\n/g, '\n');
+  if (!cleanTitle) return normalized;
+
+  let fmSection = '';
+  let body = normalized;
+  if (normalized.startsWith('---\n')) {
+    const endIdx = normalized.indexOf('\n---\n', 4);
+    if (endIdx !== -1) {
+      const rawYaml = normalized.slice(4, endIdx);
+      body = normalized.slice(endIdx + 5);
+      const escapedYamlTitle = JSON.stringify(cleanTitle);
+      const yamlLines = rawYaml.split('\n');
+      let updatedTitle = false;
+      const nextYamlLines = yamlLines.map((line) => {
+        if (!updatedTitle && /^title\s*:/.test(line)) {
+          updatedTitle = true;
+          return `title: ${escapedYamlTitle}`;
+        }
+        return line;
+      });
+      if (!updatedTitle) {
+        nextYamlLines.unshift(`title: ${escapedYamlTitle}`);
+      }
+      fmSection = `---\n${nextYamlLines.join('\n')}\n---\n`;
+    }
+  }
+
+  // Walk body lines while tracking fenced code blocks (``` or ~~~)
+  const lines = body.split('\n');
+  let inFence = false;
+  let fenceChar = '';
+  let fenceLen = 0;
+  let replacedH1 = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trimStart();
+    if (!inFence) {
+      const openM = trimmed.match(/^(`{3,}|~{3,})/);
+      if (openM) {
+        inFence = true;
+        fenceChar = openM[1][0];
+        fenceLen = openM[1].length;
+        continue;
+      }
+      if (!replacedH1 && /^#[ \t]+\S/.test(line)) {
+        lines[i] = `# ${cleanTitle}`;
+        replacedH1 = true;
+        break;
+      }
+    } else {
+      const closeRe = new RegExp(`^${fenceChar}{${fenceLen},}[ \\t]*$`);
+      if (closeRe.test(trimmed)) {
+        inFence = false;
+        fenceChar = '';
+        fenceLen = 0;
+      }
+    }
+  }
+
+  return fmSection + lines.join('\n');
+}
+
+/**
+ * Extract body text ignoring YAML frontmatter title and leading top-level H1
+ * so title-only edits do not falsely invalidate body copy state.
+ */
+export function normalizeMarkdownBodyForDiff(rawMd = '') {
+  const { body } = parseFrontmatter(String(rawMd || ''));
+  const lines = body.split('\n');
+  let inFence = false;
+  let fenceChar = '';
+  let fenceLen = 0;
+  let strippedFirstH1 = false;
+  const out = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trimStart();
+    if (!inFence) {
+      const openM = trimmed.match(/^(`{3,}|~{3,})/);
+      if (openM) {
+        inFence = true;
+        fenceChar = openM[1][0];
+        fenceLen = openM[1].length;
+        out.push(line);
+        continue;
+      }
+      if (!strippedFirstH1 && /^#[ \t]+\S/.test(line)) {
+        strippedFirstH1 = true;
+        continue;
+      }
+    } else {
+      const closeRe = new RegExp(`^${fenceChar}{${fenceLen},}[ \\t]*$`);
+      if (closeRe.test(trimmed)) {
+        inFence = false;
+        fenceChar = '';
+        fenceLen = 0;
+      }
+    }
+    out.push(line);
+  }
+  return out.join('\n').trim();
+}
+
+/**
  * Extract Markdown tables from body so they can be rendered as high-DPI PNG cards for X Article.
  */
 export function extractTables(markdown = '') {

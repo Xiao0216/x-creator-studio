@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "frozen": true,
+  "description": "Read-only Frozen Holdout Arena (8 sealed cases) — NEVER fed into rule distillation or prompt tuning; used solely for periodic anti-overfitting validation.",
+  "cases": [
+    {
+      "id": "holdout_01_authentic_debug",
+      "kind": "voice_pass",
+      "text": "折腾了 2 小时终于把本机开源 AI Agent 容器镜像体积从 1.9GB 压到 210MB，顺手记录 3 个真实报错踩坑点，脚本放 1 楼直接复现。"
+    },
+    {
+      "id": "holdout_02_ai_slop_trap",
+      "kind": "deai_fail_trap",
+      "text": "综上所述，在 AI 浪潮奔涌的时代背景下，我们应当以系统性思维赋能生产力跃迁，各有利弊取决于你的业务场景。"
+    },
+    {
+      "id": "holdout_03_secondary_ai_trap",
+      "kind": "secondary_ai_trap",
+      "text": "说白了。这不是模型能力不够强，是你的提示词结构天生有缺陷。真正决定上限的从来不是参数量，而是工程拆解力。"
+    },
+    {
+      "id": "holdout_04_redline_url_trap",
+      "kind": "redline_reject_trap",
+      "text": "刚跑完本地评测，速度提升 40%，完整源码在这里 https://example.org/demo"
+    },
+    {
+      "id": "holdout_05_douyin_clean_step_one",
+      "kind": "douyin_compliance_pass",
+      "input": {
+        "title": "本地跑通智能体工作流实测",
+        "text": "第一步先清理缓存，第二步运行 3 组对照脚本，耗时 1.9 秒。",
+        "hasAiVoiceOrVisual": true,
+        "hasAiLabel": true,
+        "isCommercial": false
+      }
+    },
+    {
+      "id": "holdout_06_douyin_block_x_symbol",
+      "kind": "douyin_compliance_trap",
+      "input": {
+        "title": "𝕏 博主爆款拆解",
+        "text": "看他在海外发推是怎么涨粉的",
+        "hasAiVoiceOrVisual": true,
+        "hasAiLabel": true,
+        "isCommercial": false
+      }
+    },
+    {
+      "id": "holdout_07_genome_douyin_weights_sum",
+      "kind": "genome_floor_reject_trap",
+      "targetPath": "douyin.rewardWeights.completionRate",
+      "badValue": 0.9
+    },
+    {
+      "id": "holdout_08_thompson_sampling_check",
+      "kind": "thompson_sampling_bounds",
+      "arms": [
+        { "arm": "ai-oss-builder", "n": 1, "shrunkMean": 0.05, "se": 0.25 },
+        { "arm": "indie-hacker", "n": 2, "shrunkMean": 0.12, "se": 0.22 },
+        { "arm": "ai-researcher", "n": 0, "shrunkMean": 0.0, "se": 0.25 }
+      ]
+    }
+  ]
+}

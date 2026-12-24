@@ -194,23 +194,25 @@
       }
     }
 
+    var isSmallSample = nodes.length > 0 && nodes.length <= 5;
     var items = [];
     var ringsInfo = [];
     var gi = 0;
     rings.forEach(function (list, ri) {
       var n = list.length;
       if (!n) return;
-      var R = radii[ri];
-      var nodeR = Math.min(theme.nodeR[ri], ((Math.PI * R) / n) * theme.pack);
+      var R = isSmallSample && ri === 0 ? Math.max(radii[0], 0.56) : radii[ri];
+      var baseNodeR = isSmallSample && ri === 0 ? Math.max(theme.nodeR[0], 0.155) : theme.nodeR[ri];
+      var nodeR = Math.min(baseNodeR, ((Math.PI * R) / n) * theme.pack);
       var offset = -Math.PI / 2 + (ri === 0 ? 0 : (Math.PI / n) * (ri % 2 ? 1 : 0.5));
       ringsInfo.push({ index: ri, radius: R, count: n, nodeR: nodeR });
       list.forEach(function (node, idx) {
         var a = offset + (TAU * idx) / n;
-        items.push({ node: node, ring: ri, ux: Math.cos(a) * R, uy: Math.sin(a) * R, ur: nodeR, angle: a, order: gi++ });
+        items.push({ node: node, ring: ri, ux: Math.cos(a) * R, uy: Math.sin(a) * R, ur: nodeR, angle: a, order: gi++, showHandle: isSmallSample });
       });
     });
 
-    return { items: items, rings: ringsInfo };
+    return { items: items, rings: ringsInfo, innerCount: inner.length, isSmallSample: isSmallSample };
   }
 
   /* ----------------------------------------------------- drawing helpers */
@@ -507,8 +509,10 @@
       ctx.fillStyle = 'rgba(71, 85, 105, 0.85)';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      var labels = ['I · TOP 7', 'II', 'III', 'IV'];
+      var innerCount = layout.innerCount || (layout.rings[0] && layout.rings[0].count) || 0;
+      var labels = ['I · TOP ' + innerCount, 'II', 'III', 'IV'];
       radii.forEach(function (rad, idx) {
+        if (!layout.rings[idx]) return;
         var lx = cx + Math.cos(-0.18) * rad * R + 4 * k;
         var ly = cy + Math.sin(-0.18) * rad * R;
         ctx.fillText(labels[idx] || '', lx, ly);
@@ -711,6 +715,23 @@
       var sr = Math.max(5 * k, r * 0.26);
       drawStar(ctx, x + r * 0.72, y + r * 0.72, sr, theme.dark ? '#FCD34D' : '#D97706', theme.dark ? '#0B1020' : '#FFFFFF', 1.4 * k);
     }
+
+    // Small-sample handle caption (#20) so <=5 real peers are immediately recognizable
+    if (item.showHandle && scale > 0.85) {
+      var lbl = '@' + String(node.handle || '').slice(0, 16);
+      setFont(ctx, 650, Math.max(9.5 * k, r * 0.23));
+      var lw2 = ctx.measureText(lbl).width + 14 * k;
+      var lh2 = Math.max(16 * k, r * 0.34);
+      var lx2 = x - lw2 / 2;
+      var ly2 = y + r + 8 * k;
+      roundRect(ctx, lx2, ly2, lw2, lh2, lh2 / 2);
+      ctx.fillStyle = theme.dark ? 'rgba(9, 14, 28, 0.86)' : 'rgba(15, 23, 42, 0.88)';
+      ctx.fill();
+      ctx.fillStyle = '#F8FAFC';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, x, ly2 + lh2 / 2 + 0.3 * k);
+    }
     ctx.restore();
   }
 
@@ -833,7 +854,8 @@
     setFont(ctx, 500, 25 * s);
     ctx.fillStyle = theme.sub;
     var newFaces = Number(snapshot.newFacesCount) || 0;
-    ctx.fillText('内圈 Top ' + (snapshot.innerRingCount || 7) + ' · 全圈 ' + nodes + ' 位 · 今日新面孔 +' + newFaces + ' · ' + theme.label, Rx, 1904 * s);
+    var actualInner = Math.min(snapshot.innerRingCount || 7, nodes);
+    ctx.fillText('内圈 Top ' + actualInner + ' · 全圈 ' + nodes + ' 位 · 今日新面孔 +' + newFaces + ' · ' + theme.label, Rx, 1904 * s);
     ctx.restore();
   }
 
@@ -1075,11 +1097,14 @@
 
   CircleStudio.prototype._placeTooltip = function (x, y, r) {
     var tt = this.tooltip;
-    var tw = tt.offsetWidth || 252, th = tt.offsetHeight || 180;
-    var W = this.cssW, H = this.cssH, gap = 14;
+    var W = this.cssW || (this.stage && this.stage.clientWidth) || 540;
+    var H = this.cssH || (this.stage && this.stage.clientHeight) || 540;
+    var tw = Math.min(tt.offsetWidth || 260, Math.max(180, W - 20));
+    var th = Math.min(tt.offsetHeight || 200, Math.max(140, H - 20));
+    var gap = 14;
     var left = x + r + gap;
     if (left + tw > W - 10) left = x - r - gap - tw;
-    if (left < 10) left = clamp(x - tw / 2, 10, W - tw - 10);
+    if (left < 10 || left + tw > W - 10) left = clamp(x - tw / 2, 10, Math.max(10, W - tw - 10));
     var top = clamp(y - th / 2, 10, Math.max(10, H - th - 10));
     tt.style.left = Math.round(left) + 'px';
     tt.style.top = Math.round(top) + 'px';
@@ -1123,16 +1148,16 @@
       '<div><b>' + escHtml(n.mentions || 0) + '</b><span>提及</span></div></div>' +
       '<div class="tt-meta"><span class="delta ' + d.cls + '">' + escHtml(d.text) + '</span>' +
       '<span class="badge">' + escHtml(sourceLabel(n.source)) + '</span>' +
-      (top ? '<span class="badge badge-gold">内圈 Top 7</span>' : '') +
+      (top ? '<span class="badge badge-gold">内圈 Top ' + escHtml(Math.min(7, (this.snapshot && this.snapshot.nodes && this.snapshot.nodes.length) || 7)) + '</span>' : '') +
       (n.reciprocal ? '<span class="badge badge-cobalt">双向互动</span>' : '') +
       (n.streakDays > 1 ? '<span class="badge">连续 ' + escHtml(n.streakDays) + ' 天</span>' : '') +
       '</div>' +
       (n.note ? '<div class="tt-note">' + escHtml(n.note) + '</div>' : '') +
       '<div class="tt-actions">' +
-      '<button class="btn btn-xs" data-tt-action="pin">' + (n.pinned ? '★ 取消置顶' : '☆ 置顶') + '</button>' +
-      '<button class="btn btn-xs" data-tt-action="open">↗ X 主页</button>' +
-      '<button class="btn btn-xs btn-ghost" data-tt-action="close" aria-label="关闭">✕</button></div>' +
-      '<div class="tt-hint">点击头像锁定查看 · Shift+点击 快速置顶</div>';
+      '<button type="button" class="btn btn-xs" data-tt-action="pin">' + (n.pinned ? '★ 取消置顶' : '☆ 置顶') + '</button>' +
+      '<button type="button" class="btn btn-xs" data-tt-action="open">↗ X 主页</button>' +
+      '<button type="button" class="btn btn-xs btn-ghost" data-tt-action="close" aria-label="关闭">✕</button></div>' +
+      '<div class="tt-hint">' + (locked ? '已锁定 · 可直接点击上方按钮置顶或关闭' : '点击头像锁定弹窗并操作置顶') + '</div>';
     this.tooltip.classList.add('show');
     this.tooltip.classList.toggle('locked', !!locked);
     var g = this.geo;

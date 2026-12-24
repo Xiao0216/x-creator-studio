@@ -2,6 +2,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadGenome } from './rsi/genome.mjs';
+
+function getActiveGenomeVersion() {
+  try {
+    return loadGenome()?.version || 'g_0001';
+  } catch {
+    return 'g_0001';
+  }
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -49,13 +58,18 @@ export function createPostFolder({
   date = getLocalDateStr(),
   category = 'ai-lab',
   source = '',
+  sourceUrls = [],
+  topicFingerprint = '',
+  archetype = '',
   coverMain = '',
   coverSubEn = '',
   coverSubZh = '',
   hookType = 'hands-on-proof',
 }) {
-  if (!title) {
-    throw new Error('缺少 --title 参数，例如: npm run new-post -- --title "本地实测某新工具"');
+  if (!title || !String(title).trim()) {
+    const err = new Error('请填写有效的选题标题');
+    err.statusCode = 400;
+    throw err;
   }
 
   fs.mkdirSync(POSTS_DIR, { recursive: true });
@@ -65,14 +79,17 @@ export function createPostFolder({
       ? Number(day)
       : index.posts.length > 0
         ? Math.max(...index.posts.map((p) => Number(p.day) || 0)) + 1
-        : 3;
+        : 1;
 
   const shortTitle = sanitizeSlug(title);
   const folderName = `${date}_${shortTitle}`;
   const postDir = path.join(POSTS_DIR, folderName);
 
   if (fs.existsSync(postDir)) {
-    throw new Error(`目录已存在: ${postDir}`);
+    const err = new Error(`已存在同名草稿目录「${folderName}」，请更换标题或直接打开已有草稿`);
+    err.statusCode = 409;
+    err.existingId = folderName;
+    throw err;
   }
 
   fs.mkdirSync(path.join(postDir, '02_lab'), { recursive: true });
@@ -80,6 +97,7 @@ export function createPostFolder({
 
   const meta = {
     id: folderName,
+    type: 'article',
     folder: `posts/${folderName}`,
     day: nextDay,
     totalDays: index.totalDays || 90,
@@ -87,23 +105,30 @@ export function createPostFolder({
     shortTitle,
     articleTitle: `${title}（附完整实测步骤与提示词）`,
     category, // ai-lab | tech-review | growth | visual
+    series: category === 'growth' ? '系列C · X增长/真实数据复盘' : '系列A · AI工具/新模型硬核实测',
     hookType, // hands-on-proof | contrarian | tutorial-bundle | teardown
+    archetype: String(archetype || '').trim(),
     sourceUrl: source,
+    sourceUrls: Array.isArray(sourceUrls) ? sourceUrls.filter(Boolean) : [],
+    topicFingerprint: String(topicFingerprint || '').trim(),
+    genomeVersion: getActiveGenomeVersion(),
     status: 'drafting', // drafting | tested | polished | published
+    selfQuotes: [],
     cover: {
       seriesTop: 'X · 90天手搓公开实验',
-      mainTitle: coverMain || shortTitle.slice(0, 8),
-      subEn: coverSubEn || 'LOCAL HANDS-ON BENCHMARK',
-      subZh: coverSubZh || `${title} · 本地真机实测与完整避坑教程`,
-      footerEn: `LOCAL WORKBENCH BENCHMARK | DAY ${nextDay} OF ${index.totalDays || 90}`,
+      author: 'HushAI',
+      mainTitle: coverMain || shortTitle.replace(/[A-Za-z0-9_-]+/g, '').slice(0, 6) || '本地硬核实测',
+      subEn: coverSubEn || 'PROJECT DEEP DIVE',
+      subZh: coverSubZh || `别只听吹捧了 · ${title.slice(0, 12)} 本地真机实测`,
+      footerEn: `HUSHAI | LOCAL WORKBENCH BENCHMARK | DAY ${nextDay} OF ${index.totalDays || 90}`,
     },
     teasers: [
-      `别光看别人吹 ${title} 了。\n\n今天 Day ${nextDay}/90，我在本地真机把它从零跑了一遍，踩了 2 个大坑但也跑出了很炸的结果。\n\n完整实测截图、步骤和可抄作业配置都整理好了 👇`,
-      `花了一下午手搓实测 ${title}，结论可能和你想的不太一样。\n\n没有虚头巴脑的概念，直接放真实耗时、报错修复和完整配置（零基础照着复制就能跑通）👇`,
-      `Day ${nextDay}/90 公开实验：${title} 到底值不值得折腾？\n\n我把实测过程、踩坑记录和完整 Prompt 打包成一篇保姆级长文，先收藏再照着跑 👇`,
+      `别光看别人吹 ${title} 了，今天 Day ${nextDay}/90 我本地真机跑完说几句大实话。\n\n踩了 2 个搬运帖根本没提的坑，但也跑出了很硬核的实测结果。\n\n完整截图、命令和可抄作业配置都打包好了（建议先收藏）👇`,
+      `花了一下午手搓实测 ${title}，结论和网传通稿差太远了。\n\n没有虚头巴脑的概念，直接放真实显存/耗时、报错修复和 3 步照抄配置 👇`,
+      `Day ${nextDay}/90 交付作业：${title} 本地 0 踩坑完整指南。\n\n全文 3000 字配真实跑分图与源码配置，照着复制就能跑通 👇`,
     ],
-    selfReply: `完整实测脚本 / Prompt 我都整理在文末了。友友们如果跑的时候遇到别的报错，直接评论区贴图我帮你一起看，下一期想测什么也可以留言点题！`,
-    nextDayClip: `昨天测 ${title} 时最让我意外的一个实测细节（附图）——很多教程根本没提这个坑。完整教程看置顶/上一条长文。`,
+    selfReply: `完整实测脚本 / 配置清单我都整理在文末了。如果照着跑遇到环境报错，直接把报错截图贴评论区我帮你定位！`,
+    nextDayClip: `昨天测 ${title} 时最意外的一个实测细节（附图）——很多教程根本没提这个坑。\n\n完整 0 踩坑母体长文直接点下方引用查看 👇`,
     publishedAt: '',
     xUrl: '',
     xPostId: '',
@@ -251,6 +276,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       date: args.date || getLocalDateStr(),
       category: args.category || 'ai-lab',
       source: args.source || '',
+      topicFingerprint: args['topic-fingerprint'] || args.topicFingerprint || '',
+      archetype: args.archetype || '',
+      hookType: args['hook-type'] || args.hookType || 'hands-on-proof',
       coverMain: args['cover-main'] || '',
       coverSubEn: args['cover-sub-en'] || '',
       coverSubZh: args['cover-sub-zh'] || '',

@@ -2,10 +2,13 @@
 /**
  * 为指定每日目录生成独立可双击打开的「X 长文一键富文本复制发布页」: 07_publish_ready.html
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { convertMarkdownForX, escapeHtml, parseFrontmatter } from './lib/markdown.mjs';
+import { readEpisodes } from './rsi/episodes.mjs';
+import { captureEditDiffPreference } from './rsi/inner_loop.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -22,7 +25,30 @@ export function buildPublishBundle(postDir) {
 
   const rawMd = fs.readFileSync(mdPath, 'utf8');
   const { frontmatter, body } = parseFrontmatter(rawMd);
-  const articleTitle = frontmatter.title || meta.articleTitle || meta.shortTitle;
+  // Capture raw->final edit preference automatically for CLI/Agent-authored articles (SHA-256 deduped)
+  const rawDraftPath = path.join(absPostDir, '04_draft_raw.md');
+  if (fs.existsSync(rawDraftPath)) {
+    try {
+      const beforeText = fs.readFileSync(rawDraftPath, 'utf8');
+      if (beforeText.trim() && beforeText.trim() !== rawMd.trim()) {
+        const diffHash = crypto.createHash('sha256').update(beforeText + '\n---\n' + rawMd).digest('hex').slice(0, 16);
+        const refId = meta.id || path.basename(absPostDir);
+        const existing = readEpisodes({ kind: 'inner_preference' });
+        const alreadyLogged = existing.some((e) => e.refId === refId && e.features?.diffHash === diffHash);
+        if (!alreadyLogged) {
+          captureEditDiffPreference({
+            type: 'article_edit',
+            lane: 'article',
+            refId,
+            beforeText,
+            afterText: rawMd,
+            meta: { source: 'build_bundle_raw_to_final', diffHash },
+          });
+        }
+      }
+    } catch {}
+  }
+  const articleTitle = meta.articleTitle || frontmatter.title || meta.shortTitle;
   const converted = convertMarkdownForX(body);
 
   const assetsDir = path.join(absPostDir, '03_assets');
@@ -122,12 +148,12 @@ export function buildPublishBundle(postDir) {
 
       <div class="card">
         <h2><span>3. 评论区 1 楼自评</span><button class="btn ghost" onclick="copyText(document.getElementById('replyBox').value, '评论区自评已复制')">复制</button></h2>
-        <textarea id="replyBox" rows="3">${escapeHtml(meta.selfReply || '')}</textarea>
+        <textarea id="replyBox" rows="4">${escapeHtml(meta.selfReply || meta.replyText || '')}</textarea>
       </div>
 
       <div class="card">
         <h2><span>4. 次日切片二次引流短推</span><button class="btn ghost" onclick="copyText(document.getElementById('clipBox').value, '次日切片短推已复制')">复制</button></h2>
-        <textarea id="clipBox" rows="3">${escapeHtml(meta.nextDayClip || '')}</textarea>
+        <textarea id="clipBox" rows="4">${escapeHtml(meta.nextDayClip || meta.clipText || '')}</textarea>
       </div>
     </div>
 

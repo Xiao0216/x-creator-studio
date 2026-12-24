@@ -33,7 +33,7 @@ export function renderTablesForPost(postDir) {
   const outputs = [];
   for (const tbl of tables) {
     const outPath = path.join(assetsDir, tbl.filename);
-    const estHeight = Math.max(380, 210 + tbl.rows.length * 92);
+    const estHeight = Math.max(410, 248 + tbl.rows.length * 92);
 
     const html = `<!doctype html>
 <html lang="zh-CN">
@@ -104,18 +104,37 @@ export function renderTablesForPost(postDir) {
     background: rgba(255, 255, 255, 0.025);
   }
   tr:last-child td { border-bottom: none; }
+  .card-footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #8b9fc8;
+    letter-spacing: 0.6px;
+  }
+  .author-sign {
+    font-weight: 700;
+    color: #cbd9ff;
+  }
 </style>
 </head>
 <body>
   <div class="card">
     <div class="header">
       <span>𝕏 · 90天手搓公开实验 · 实测对比表 #${tbl.index}</span>
-      <span class="badge">@Jinshen0716${meta.day ? ` · Day ${meta.day}/${meta.totalDays || 90}` : ''}</span>
+      <span class="badge">HushAI · @Jinshen0716${meta.day ? ` · Day ${meta.day}/${meta.totalDays || 90}` : ''}</span>
     </div>
     <table>
       <thead><tr>${tbl.headers.map((h) => `<th>${renderInline(h)}</th>`).join('')}</tr></thead>
       <tbody>${tbl.rows.map((r) => `<tr>${r.map((c) => `<td>${renderInline(c)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table>
+    <div class="card-footer">
+      <span>LOCAL WORKBENCH BENCHMARK · EVIDENCE VERIFIED</span>
+      <span class="author-sign">Author: HushAI (@Jinshen0716)</span>
+    </div>
   </div>
 </body>
 </html>`;

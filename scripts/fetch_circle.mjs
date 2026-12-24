@@ -9,6 +9,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getCachedOwnerAvatarPath, loadCachedProfile } from './sync_profile.mjs';
+import { FX_USER_AGENT, fetchProfileArticlesV2, fetchProfileStatusesV2, fetchStatusV2 } from './lib/fxtwitter.mjs';
+
+const REAL_DATA_SOURCES = new Set(['x-archive', 'imported', 'peer-checkin', 'auto-public', 'public-mention']);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -16,6 +20,7 @@ const CIRCLE_DIR = path.join(ROOT, 'data', 'circle');
 const AVATAR_DIR = path.join(CIRCLE_DIR, 'avatars');
 const INTERACTIONS_PATH = path.join(CIRCLE_DIR, 'interactions.json');
 const LATEST_PATH = path.join(CIRCLE_DIR, 'latest.json');
+const GROWTH_STATE_PATH = path.join(ROOT, 'data', 'growth', 'state.json');
 const POSTS_DIR = path.join(ROOT, 'posts');
 
 const OWNER_HANDLE = 'Jinshen0716';
@@ -33,6 +38,7 @@ function cleanHandle(raw = '') {
 const IGNORED_HANDLES = new Set([
   'home', 'explore', 'notifications', 'messages', 'i', 'intent', 'search', 'compose',
   'tos', 'privacy', 'settings', 'hashtag', 'share', 'login', 'signup', 'about',
+  '163', 'qq', 'gmail', 'outlook', 'hotmail', 'icloud', 'yahoo', 'proton', 'foxmail', 'sina', 'sohu',
   OWNER_HANDLE.toLowerCase(),
 ]);
 
@@ -88,52 +94,83 @@ function loadStore() {
 
 async function fetchPublicMentions(ownerHandle) {
   const discovered = new Map();
-  const addHit = (handle, kind) => {
+  const addHit = (handle, kind, displayName = '') => {
     const h = cleanHandle(handle);
     if (!h || h.length < 2 || IGNORED_HANDLES.has(h.toLowerCase())) return;
-    const prev = discovered.get(h.toLowerCase()) || { handle: h, replies: 0, quotes: 0, mentions: 0 };
+    const key = h.toLowerCase();
+    const prev = discovered.get(key) || { handle: h, name: '', replies: 0, quotes: 0, mentions: 0 };
     prev[kind] = (prev[kind] || 0) + 1;
-    discovered.set(h.toLowerCase(), prev);
+    if (displayName && !prev.name) prev.name = String(displayName).trim();
+    discovered.set(key, prev);
   };
 
-  // 1. Public profile timeline via r.jina.ai (zero login, public page)
+  // 1. Primary zero-login source: fxtwitter v2 profile statuses (custom UA via scripts/lib/fxtwitter.mjs)
+  let fxPrimaryOk = false;
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 12000);
-    const res = await fetch(`https://r.jina.ai/https://x.com/${ownerHandle}`, {
-      signal: ctrl.signal,
-      headers: { 'User-Agent': 'curl/8.0' },
-    });
-    clearTimeout(timer);
-    if (res.ok) {
-      const md = await res.text();
-      for (const m of md.matchAll(/@([A-Za-z0-9_]{2,20})/g)) {
-        addHit(m[1], 'mentions');
+    const v2 = await fetchProfileStatusesV2(ownerHandle, { limit: 40 });
+    if (v2?.ok && Array.isArray(v2.results) && v2.results.length > 0) {
+      fxPrimaryOk = true;
+      for (const st of v2.results) {
+        if (!st) continue;
+        const replyHandle = typeof st.replyingTo === 'string'
+          ? st.replyingTo
+          : (st.replyingTo?.screenName || st.replyingTo?.screen_name || '');
+        if (replyHandle) addHit(replyHandle, 'replies');
+
+        const quoteAuthor = st.quote?.author?.screenName || st.quote?.author?.screen_name || '';
+        if (quoteAuthor) addHit(quoteAuthor, 'quotes', st.quote?.author?.name || '');
+
+        const authorHandle = st.author?.screenName || st.author?.screen_name || '';
+        if (authorHandle && authorHandle.toLowerCase() !== ownerHandle.toLowerCase()) {
+          addHit(authorHandle, 'mentions', st.author?.name || '');
+        }
+
+        const bodyText = String(st.text || st.rawText || '');
+        for (const m of bodyText.matchAll(/(?<![A-Za-z0-9._%+-])@([A-Za-z_][A-Za-z0-9_]{1,19})(?!\.[A-Za-z]{2,})/g)) {
+          addHit(m[1], 'mentions');
+        }
       }
-      // Also inspect status IDs via public fxtwitter API to catch quoted authors
-      const sids = [...new Set([...md.matchAll(new RegExp(`${ownerHandle}/status/(\\d+)`, 'gi'))].map((m) => m[1]))].slice(0, 6);
-      await Promise.allSettled(
-        sids.map(async (sid) => {
-          const c2 = new AbortController();
-          const t2 = setTimeout(() => c2.abort(), 8000);
-          try {
-            const r2 = await fetch(`https://api.fxtwitter.com/${ownerHandle}/status/${sid}`, { signal: c2.signal });
-            if (!r2.ok) return;
-            const data = await r2.json();
-            const tw = data?.tweet;
-            if (tw?.quote?.author?.screen_name) addHit(tw.quote.author.screen_name, 'quotes');
-            if (tw?.replying_to) addHit(tw.replying_to, 'replies');
-          } finally {
-            clearTimeout(t2);
-          }
-        })
-      );
     }
   } catch {
-    // non-fatal, continue with local store
+    // Fall through to public backup source
   }
 
-  // 2. Scan posts/*/meta.json for sourceUrl X handles
+  // 2. Fallback: public profile timeline via r.jina.ai + fxtwitter v2 status lookup if primary fails
+  if (!fxPrimaryOk) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      const res = await fetch(`https://r.jina.ai/https://x.com/${ownerHandle}`, {
+        signal: ctrl.signal,
+        headers: { 'User-Agent': FX_USER_AGENT },
+      });
+      clearTimeout(timer);
+      if (res.ok) {
+        const md = await res.text();
+        for (const m of md.matchAll(/(?<![A-Za-z0-9._%+-])@([A-Za-z_][A-Za-z0-9_]{1,19})(?!\.[A-Za-z]{2,})/g)) {
+          addHit(m[1], 'mentions');
+        }
+        const sids = [...new Set([...md.matchAll(new RegExp(`${ownerHandle}/status/(\\d+)`, 'gi'))].map((m) => m[1]))].slice(0, 6);
+        await Promise.allSettled(
+          sids.map(async (sid) => {
+            const stRes = await fetchStatusV2(sid);
+            if (!stRes?.ok || !stRes.status) return;
+            const st = stRes.status;
+            const quoteAuthor = st.quote?.author?.screenName || st.quote?.author?.screen_name || '';
+            if (quoteAuthor) addHit(quoteAuthor, 'quotes', st.quote?.author?.name || '');
+            const replyHandle = typeof st.replyingTo === 'string'
+              ? st.replyingTo
+              : (st.replyingTo?.screenName || st.replyingTo?.screen_name || '');
+            if (replyHandle) addHit(replyHandle, 'replies');
+          })
+        );
+      }
+    } catch {
+      // non-fatal, continue with local store
+    }
+  }
+
+  // 3. Scan posts/*/meta.json for sourceUrl X handles
   if (fs.existsSync(POSTS_DIR)) {
     for (const d of fs.readdirSync(POSTS_DIR, { withFileTypes: true })) {
       if (!d.isDirectory()) continue;
@@ -148,6 +185,155 @@ async function fetchPublicMentions(ownerHandle) {
   }
 
   return [...discovered.values()];
+}
+
+function loadGrowthPeerHandles() {
+  if (!fs.existsSync(GROWTH_STATE_PATH)) return [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(GROWTH_STATE_PATH, 'utf8'));
+    return (raw?.peerRoster || [])
+      .map((p) => cleanHandle(p?.handle))
+      .filter((h) => h && !IGNORED_HANDLES.has(h.toLowerCase()));
+  } catch {
+    return [];
+  }
+}
+
+function loadPreviousLatestPostsMap() {
+  const map = new Map();
+  if (!fs.existsSync(LATEST_PATH)) return map;
+  try {
+    const prev = JSON.parse(fs.readFileSync(LATEST_PATH, 'utf8'));
+    if (prev?.peerLatestPosts && typeof prev.peerLatestPosts === 'object') {
+      for (const [k, v] of Object.entries(prev.peerLatestPosts)) {
+        if (v && typeof v === 'object') map.set(k.toLowerCase(), v);
+      }
+    }
+    for (const n of prev?.nodes || []) {
+      if (n?.handle && n.latestPost && !map.has(n.handle.toLowerCase())) {
+        map.set(n.handle.toLowerCase(), n.latestPost);
+      }
+    }
+  } catch {}
+  return map;
+}
+
+function pickNewestOriginalPost(results, handle) {
+  if (!Array.isArray(results) || results.length === 0) return null;
+  const lowHandle = String(handle || '').toLowerCase();
+  const candidates = results.filter((st) => {
+    if (!st || !st.id) return false;
+    const isArticle = Boolean(st.isArticle || st.articleTitle);
+    const replyTarget = typeof st.replyingTo === 'string'
+      ? st.replyingTo.trim()
+      : (st.replyingTo?.screenName || st.replyingTo?.screen_name || '');
+    if (!isArticle && replyTarget) return false;
+    const rawText = String(st.text || st.rawText || '').trim();
+    if (!isArticle && /^@[A-Za-z0-9_]+/.test(rawText)) return false;
+    const authorHandle = String(st.author?.screenName || st.author?.screen_name || '').toLowerCase();
+    if (authorHandle && lowHandle && authorHandle !== lowHandle) return false;
+    return Boolean(isArticle || rawText);
+  });
+  if (!candidates.length) return null;
+
+  candidates.sort((a, b) => {
+    const ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return (Number.isFinite(tb) ? tb : 0) - (Number.isFinite(ta) ? ta : 0);
+  });
+
+  const best = candidates[0];
+  const screenName = best.author?.screenName || best.author?.screen_name || handle;
+  const articleTitle = String(best.articleTitle || '').trim();
+  const cleanText = String(best.text || best.articleText || best.rawText || '').replace(/\s+/g, ' ').trim();
+  const displayText = articleTitle
+    ? (cleanText && !cleanText.includes(articleTitle) ? `【长文】${articleTitle} · ${cleanText}` : `【长文】${articleTitle}`)
+    : cleanText;
+
+  return {
+    id: String(best.id),
+    url: best.url || `https://x.com/${screenName}/status/${best.id}`,
+    text: displayText.slice(0, 220),
+    views: Number(best.views || 0),
+    likes: Number(best.likes || 0),
+    bookmarks: Number(best.bookmarks || 0),
+    createdAt: best.createdAt || null,
+  };
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function enrichTopPeersLatestPosts(rankedPeers, { maxPeers = 12, prevMap = new Map() } = {}) {
+  const resultMap = new Map(prevMap);
+  const targets = [];
+  const seen = new Set();
+
+  // Prioritize active growth peer roster first so Peer List always has fresh latestPost previews
+  for (const h of loadGrowthPeerHandles()) {
+    const low = h.toLowerCase();
+    if (!seen.has(low) && !IGNORED_HANDLES.has(low)) {
+      seen.add(low);
+      targets.push(h);
+    }
+    if (targets.length >= maxPeers) break;
+  }
+
+  // Fill remaining slots up to maxPeers (12) from top-ranked circle peers
+  for (const p of rankedPeers || []) {
+    if (targets.length >= maxPeers) break;
+    const h = cleanHandle(p?.handle);
+    if (!h) continue;
+    const low = h.toLowerCase();
+    if (seen.has(low) || IGNORED_HANDLES.has(low) || low === 'grok') continue;
+    seen.add(low);
+    targets.push(h);
+  }
+
+  let statusesServerErrors = 0;
+  let statusesOkCount = 0;
+
+  for (let i = 0; i < targets.length; i++) {
+    const handle = targets[i];
+    const low = handle.toLowerCase();
+    try {
+      let picked = null;
+      let hitNetwork = false;
+      const skipStatuses = statusesServerErrors >= 2 && statusesOkCount === 0;
+      if (!skipStatuses) {
+        const res = await fetchProfileStatusesV2(handle, { limit: 5, ttlMs: 30 * 60 * 1000 });
+        if (!res?.cached) hitNetwork = true;
+        if (res?.ok && Array.isArray(res.results)) {
+          statusesOkCount++;
+          picked = pickNewestOriginalPost(res.results, handle);
+        } else if (Number(res?.statusCode) >= 500) {
+          statusesServerErrors++;
+        }
+      }
+      // Graceful fallback to /articles if /statuses is transiently unavailable (e.g. upstream 500) or had only replies
+      if (!picked) {
+        const artRes = await fetchProfileArticlesV2(handle, { limit: 3, ttlMs: 30 * 60 * 1000 });
+        if (!artRes?.cached) hitNetwork = true;
+        if (artRes?.ok && Array.isArray(artRes.results)) {
+          picked = pickNewestOriginalPost(artRes.results, handle);
+        }
+      }
+      if (picked) {
+        resultMap.set(low, picked);
+      } else if (!resultMap.has(low)) {
+        resultMap.set(low, null);
+      }
+      // Polite throttle between live network requests
+      if (hitNetwork && i < targets.length - 1) {
+        await sleep(160);
+      }
+    } catch {
+      // Never fail whole refresh if one peer fails; preserve any cached latestPost
+    }
+  }
+
+  return resultMap;
 }
 
 function computeScore(peer, todayDate) {
@@ -190,6 +376,10 @@ export async function ensureAvatarCached(handle) {
   fs.mkdirSync(AVATAR_DIR, { recursive: true });
   const clean = cleanHandle(handle);
   if (!clean) return null;
+  if (clean.toLowerCase() === OWNER_HANDLE.toLowerCase()) {
+    const liveOwnerAvatar = getCachedOwnerAvatarPath();
+    if (liveOwnerAvatar) return liveOwnerAvatar;
+  }
   const cachePath = path.join(AVATAR_DIR, `${clean.toLowerCase()}.jpg`);
   // Reuse cache if < 3 days old and non-empty
   if (fs.existsSync(cachePath)) {
@@ -199,10 +389,11 @@ export async function ensureAvatarCached(handle) {
     }
   }
 
+  const cachedProfile = loadCachedProfile();
   const urls =
     clean.toLowerCase() === OWNER_HANDLE.toLowerCase()
       ? [
-          'https://pbs.twimg.com/profile_images/2130660015107457025/ejc5suOx_400x400.jpg',
+          cachedProfile?.avatarUrl || 'https://pbs.twimg.com/profile_images/2130660015107457025/ejc5suOx_400x400.jpg',
           `https://unavatar.io/x/${encodeURIComponent(clean)}`,
         ]
       : [`https://unavatar.io/x/${encodeURIComponent(clean)}?fallback=false`, `https://unavatar.io/twitter/${encodeURIComponent(clean)}?fallback=false`];
@@ -211,7 +402,7 @@ export async function ensureAvatarCached(handle) {
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 7000);
-      const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
+      const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': FX_USER_AGENT } });
       clearTimeout(timer);
       if (!res.ok) continue;
       const ct = res.headers.get('content-type') || '';
@@ -258,11 +449,12 @@ export async function refreshCircleSnapshot({ skipNetwork = false } = {}) {
         p.replies = Math.max(p.replies || 0, hit.replies || 0);
         p.quotes = Math.max(p.quotes || 0, hit.quotes || 0);
         p.mentions = Math.max(p.mentions || 0, hit.mentions || 0);
+        if (hit.name && (!p.name || p.name === p.handle)) p.name = hit.name;
         p.lastSeen = todayStr;
       } else {
         const newPeer = {
           handle: hit.handle,
-          name: hit.handle,
+          name: hit.name || hit.handle,
           replies: hit.replies || 0,
           quotes: hit.quotes || 0,
           mentions: hit.mentions || 1,
@@ -289,18 +481,41 @@ export async function refreshCircleSnapshot({ skipNetwork = false } = {}) {
     }))
     .sort((a, b) => b.score - a.score || a.handle.localeCompare(b.handle));
 
+  // Enrich top 10-12 active circle/growth peers with latest original post via cached fxtwitter v2
+  const prevLatestPosts = loadPreviousLatestPostsMap();
+  const latestPostMap = skipNetwork
+    ? prevLatestPosts
+    : await enrichTopPeersLatestPosts(ranked, { maxPeers: 12, prevMap: prevLatestPosts });
+
+  if (!skipNetwork) {
+    let storeTouched = false;
+    for (const p of store.peers) {
+      const low = String(p.handle || '').toLowerCase();
+      if (latestPostMap.has(low)) {
+        p.latestPost = latestPostMap.get(low);
+        storeTouched = true;
+      }
+    }
+    if (storeTouched) {
+      store.updatedAt = new Date().toISOString();
+      fs.writeFileSync(INTERACTIONS_PATH, JSON.stringify(store, null, 2) + '\n', 'utf8');
+    }
+  }
+
   // Diff against previous day's snapshot
   const prev = findPreviousSnapshot(todayStr);
   const prevRankMap = new Map((prev?.nodes || []).map((n) => [n.handle.toLowerCase(), n]));
 
   const nodes = ranked.map((p, idx) => {
     const rank = idx + 1;
-    const prevNode = prevRankMap.get(p.handle.toLowerCase());
+    const low = p.handle.toLowerCase();
+    const prevNode = prevRankMap.get(low);
     const prevRank = prevNode?.rank ?? null;
     const rankDelta = prevRank ? prevRank - rank : 0;
     const isNew = prev ? !prevNode : p.source === 'imported' || p.source === 'auto-public';
     const streakDays = prevNode ? (prevNode.streakDays || 1) + 1 : 1;
     const ring = rank <= 7 ? 1 : rank <= 23 ? 2 : rank <= 49 ? 3 : 4;
+    const latestPost = latestPostMap.has(low) ? latestPostMap.get(low) : (p.latestPost ?? null);
     return {
       rank,
       ring,
@@ -314,13 +529,25 @@ export async function refreshCircleSnapshot({ skipNetwork = false } = {}) {
       reciprocal: !!p.reciprocal,
       pinned: !!p.pinned,
       source: p.source || 'manual',
+      isRealData: REAL_DATA_SOURCES.has(p.source || 'manual'),
       note: p.note || '',
       rankDelta,
       isNew,
       streakDays,
+      latestPost,
       avatarUrl: `/api/avatar?handle=${encodeURIComponent(p.handle)}`,
     };
   });
+
+  const peerLatestPosts = {};
+  for (const [k, v] of latestPostMap.entries()) {
+    if (v) peerLatestPosts[k] = v;
+  }
+
+  const realCount = nodes.filter((n) => n.isRealData).length;
+  const seedCount = nodes.length - realCount;
+  const bySource = {};
+  for (const n of nodes) bySource[n.source] = (bySource[n.source] || 0) + 1;
 
   // Read current Day number from posts/index.json
   let currentDay = 3;
@@ -352,8 +579,11 @@ export async function refreshCircleSnapshot({ skipNetwork = false } = {}) {
     innerRingCount: Math.min(7, nodes.length),
     newFacesCount,
     discoveredPublicCount: discoveredCount,
+    dataBreakdown: { realCount, seedCount, bySource },
+    scoringFormula: 'Score = (回复×8 + 引用×7 + @提及×5 + 点赞×1.5) × 双向系数(1.35x) × 21天半衰期衰减',
     previousDate: prev?.date || null,
     topMovers,
+    peerLatestPosts,
     nodes,
   };
   snapshot.companionTweets = buildCompanionTweets(snapshot);
@@ -374,8 +604,10 @@ export async function refreshCircleSnapshot({ skipNetwork = false } = {}) {
 
 /**
  * Bulk import handles from pasted text (supports @handle lists, X notification copy-paste, NekoCircle export, CSV)
+ * OR X official archive `tweets.js` (100% offline exact reply/mention/quote parsing!)
  */
-export async function importCirclePeers({ rawText = '', mode = 'merge', boostWeight = 6 }) {
+export async function importCirclePeers({ rawText = '', text = '', mode = 'merge', boostWeight = 6 }) {
+  const input = String(rawText || text || '').trim();
   const store = loadStore();
   const todayStr = getTodayStr();
   const byKey = new Map(store.peers.map((p) => [p.handle.toLowerCase(), p]));
@@ -385,13 +617,93 @@ export async function importCirclePeers({ rawText = '', mode = 'merge', boostWei
     byKey.clear();
   }
 
+  // Detect X official archive `tweets.js` (window.YTD.tweets.part0 = [...] or JSON array of tweet objects)
+  if (/window\.YTD\.tweets|\"in_reply_to_screen_name\"|\"user_mentions\"/.test(input)) {
+    const jsonStr = input.replace(/^[\s\S]*?=\s*(\[)/, '$1').trim();
+    const arr = JSON.parse(jsonStr);
+    if (!Array.isArray(arr)) throw new Error('无法解析 X 官方 tweets.js 数组结构');
+    const agg = new Map();
+    const ensure = (h) => {
+      const clean = cleanHandle(h);
+      if (!clean || clean.length < 2 || IGNORED_HANDLES.has(clean.toLowerCase())) return null;
+      const low = clean.toLowerCase();
+      if (!agg.has(low)) agg.set(low, { handle: clean, replies: 0, quotes: 0, mentions: 0, lastSeen: '' });
+      return agg.get(low);
+    };
+    let parsedTweets = 0;
+    for (const item of arr) {
+      const tw = item?.tweet || item;
+      if (!tw) continue;
+      parsedTweets++;
+      const dt = tw.created_at ? new Date(tw.created_at) : null;
+      const dayStr = dt && !Number.isNaN(dt.getTime()) ? dt.toISOString().slice(0, 10) : todayStr;
+      if (tw.in_reply_to_screen_name) {
+        const rec = ensure(tw.in_reply_to_screen_name);
+        if (rec) {
+          rec.replies++;
+          if (!rec.lastSeen || dayStr > rec.lastSeen) rec.lastSeen = dayStr;
+        }
+      }
+      for (const m of tw.entities?.user_mentions || []) {
+        const rec = ensure(m.screen_name);
+        if (rec) {
+          rec.mentions++;
+          if (!rec.lastSeen || dayStr > rec.lastSeen) rec.lastSeen = dayStr;
+        }
+      }
+      const qMatch = String(tw.full_text || tw.text || '').match(/x\.com\/([A-Za-z0-9_]{2,20})\/status\/\d+/i);
+      if (qMatch) {
+        const rec = ensure(qMatch[1]);
+        if (rec) {
+          rec.quotes++;
+          if (!rec.lastSeen || dayStr > rec.lastSeen) rec.lastSeen = dayStr;
+        }
+      }
+    }
+    let added = 0;
+    let updated = 0;
+    for (const [low, info] of agg.entries()) {
+      if (byKey.has(low)) {
+        const p = byKey.get(low);
+        p.replies = (p.replies || 0) + info.replies;
+        p.quotes = (p.quotes || 0) + info.quotes;
+        p.mentions = (p.mentions || 0) + info.mentions;
+        p.lastSeen = info.lastSeen || todayStr;
+        p.source = 'x-archive';
+        p.note = 'X 官方归档 tweets.js 离线精准解析';
+        updated++;
+      } else {
+        const item = {
+          handle: info.handle,
+          name: info.handle,
+          replies: info.replies,
+          quotes: info.quotes,
+          mentions: info.mentions,
+          likes: 0,
+          reciprocal: info.replies >= 2,
+          lastSeen: info.lastSeen || todayStr,
+          source: 'x-archive',
+          note: 'X 官方归档 tweets.js 离线精准解析',
+        };
+        store.peers.push(item);
+        byKey.set(low, item);
+        added++;
+      }
+    }
+    store.updatedAt = new Date().toISOString();
+    fs.writeFileSync(INTERACTIONS_PATH, JSON.stringify(store, null, 2) + '\n', 'utf8');
+    const snapshot = await refreshCircleSnapshot({ skipNetwork: true });
+    await Promise.allSettled([...agg.values()].slice(0, 15).map((x) => ensureAvatarCached(x.handle)));
+    return { added, updated, parsedTweets, archiveMode: true, snapshot };
+  }
+
   // Extract @handles or one-per-line handles
   const found = [];
-  const atMatches = [...rawText.matchAll(/@([A-Za-z0-9_]{2,20})/g)].map((m) => m[1]);
+  const atMatches = [...input.matchAll(/@([A-Za-z0-9_]{2,20})/g)].map((m) => m[1]);
   if (atMatches.length > 0) {
     found.push(...atMatches);
   } else {
-    for (const line of rawText.split(/[\n,;\s]+/)) {
+    for (const line of input.split(/[\n,;\s]+/)) {
       const h = cleanHandle(line);
       if (h.length >= 2 && h.length <= 20) found.push(h);
     }
@@ -451,6 +763,49 @@ export async function togglePinPeer(handle) {
   store.updatedAt = new Date().toISOString();
   fs.writeFileSync(INTERACTIONS_PATH, JSON.stringify(store, null, 2) + '\n', 'utf8');
   return await refreshCircleSnapshot({ skipNetwork: true });
+}
+
+export async function recordPeerInteractionInCircle(handle, name = '') {
+  const clean = cleanHandle(handle);
+  if (!clean || IGNORED_HANDLES.has(clean.toLowerCase())) return null;
+  const store = loadStore();
+  const todayStr = getTodayStr();
+  const low = clean.toLowerCase();
+  let target = store.peers.find((p) => p.handle.toLowerCase() === low);
+  if (target) {
+    target.replies = (target.replies || 0) + 1;
+    target.reciprocal = true;
+    target.lastSeen = todayStr;
+    target.source = 'peer-checkin';
+    if (name && (!target.name || target.name === target.handle)) target.name = name;
+  } else {
+    store.peers.push({
+      handle: clean,
+      name: name || clean,
+      replies: 2,
+      quotes: 0,
+      mentions: 1,
+      likes: 2,
+      reciprocal: true,
+      lastSeen: todayStr,
+      source: 'peer-checkin',
+      note: '工作台真实互动打卡记录',
+    });
+  }
+  store.updatedAt = new Date().toISOString();
+  fs.writeFileSync(INTERACTIONS_PATH, JSON.stringify(store, null, 2) + '\n', 'utf8');
+  return await refreshCircleSnapshot({ skipNetwork: true });
+}
+
+export async function purgeSeedPeers() {
+  const store = loadStore();
+  const before = store.peers.length;
+  store.peers = store.peers.filter((p) => REAL_DATA_SOURCES.has(p.source || ''));
+  const removed = before - store.peers.length;
+  store.updatedAt = new Date().toISOString();
+  fs.writeFileSync(INTERACTIONS_PATH, JSON.stringify(store, null, 2) + '\n', 'utf8');
+  const snapshot = await refreshCircleSnapshot({ skipNetwork: true });
+  return { removed, snapshot };
 }
 
 export async function getOrRefreshDailyCircle() {

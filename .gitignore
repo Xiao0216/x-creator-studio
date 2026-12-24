@@ -1,24 +1,65 @@
 # macOS / OS
 .DS_Store
 Thumbs.db
+**/__pycache__/
+*.pyc
 
-# Dependencies & sandbox artifacts
+# Secrets & local env (NEVER commit)
+.env
+.env.*
+*.key
+*.pem
+*secret*
+
+# Dependencies, caches & sandbox artifacts
 node_modules/
+dist/
+.cache/
+.popost/
 posts/*/02_lab/node_modules/
+posts/*/02_lab/.venv/
+posts/*/02_lab/out/
 posts/*/02_lab/sandbox_home/
 posts/*/02_lab/datasets/
 posts/*/02_lab/*.wav
+posts/*/02_lab/*.mp4
+posts/*/02_lab/*.glb
+posts/*/02_lab/*.stl
 posts/*/03_assets/00_cover_bg.png
+posts/*/03_assets/*.mp4
 
-# User private analytics CSVs & generated cache
+# Heavy local 3D/chronicle binaries & personal brand workspace
+chronicles/
+assets/ip_hushai/model_3d/blend/
+assets/ip_hushai/model_3d/.stage/
+assets/ip_hushai/model_3d/**/*.blend
+assets/ip_hushai/model_3d/**/*.glb
+
+# User private analytics CSVs, live sync snapshots, growth state & generated cache
 data/analytics/*.csv
 !data/analytics/sample_template.csv
 data/analytics/latest_report.json
 data/analytics/latest_report.md
+data/analytics/live_x_metrics.json
+data/growth/
+data/profile/
+data/ai/
+data/replies/
+data/rsi/
 
-# Dynamic topic cache & avatar/export caches
+# Dynamic topic cache, briefings & avatar/export caches
 data/topics/latest.json
 data/topics/latest.md
+data/topics/briefing_latest.json
+data/topics/briefings/
+data/topics/sources_cache/
+data/topics/health.json
+data/topics/history.json
+data/topics/user_state.json
+data/topics/manual_inbox.json
+data/topics/starred_cache.json
+data/topics/.commit.lock
+data/topics/*.tmp
 data/circle/avatars/
 data/circle/exports/
 data/circle/20*.json

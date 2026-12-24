@@ -43,7 +43,7 @@
 
 **X Creator Studio** 用 **零第三方 npm 依赖（纯 Node.js 20+ 原生 API + 本地 Chrome Headless + 原生 HTML5 Canvas）** 把这 7 个环节打通成一套 **100% 本地运行、零封号风险** 的日更操作系统。
 
-> 📖 **完整功能与架构深度报告**：请阅读 [docs/FEATURE_REPORT.md](docs/FEATURE_REPORT.md)
+> 📖 **完整功能与架构深度报告**：请阅读 [docs/FEATURE_REPORT.md](docs/FEATURE_REPORT.md) ｜ 📝 **最新版本变更**：查看 [CHANGELOG.md](CHANGELOG.md)（当前 `v2.5.0`）
 
 ---
 
@@ -65,8 +65,8 @@ flowchart LR
 | --- | --- |
 | **📝 长文发布台（Publish Studio）** | `ClipboardItem` 写入 `text/html` 富文本，粘进 X Article 直接保留 H1/H2、加粗、列表、引用、代码块与超链接；支持按插图位**分段复制**、3 版外层引流钩子（含 X 官方加权字数统计）、1 楼自评、次日切片短推、发布链接回填与一键打开 Finder 配图目录 |
 | **🎯 定制版互动拉升器（Interaction Circle）** | 跨日自动刷新快照 `data/circle/YYYY-MM-DD.json`；本地头像代理缓存彻底避免 Canvas 跨域污染；**3 套主题**（`Cobalt Studio` / `Deep Space` / `Editorial Light`）；一键导出 **2000×2000 超清 PNG**；内置今日飙升榜、点击置顶、3 版互动文案生成、支持批量粘贴 `@handle` / NekoCircle 名单导入 |
-| **📡 热点选题雷达（Topic Radar）** | 并发抓取 7 路公开一手源（GitHub Trending、HN/Show HN、HuggingFace Daily、V2EX、Product Hunt、Simon Willison、TechCrunch AI），内置 NSFW 过滤 +「可实测度 × 热度 × 人设契合度」打分 + 差异化切入建议，附 `@xiping_ai` 12 站快捷导航与人工灵感投喂箱 |
-| **📊 账号数据复盘（Analytics）** | **100% 离线解析** X Premium 官方导出 CSV（零爬虫/零登录/零封号），重点追踪 X 长文核心算法指标——**千次曝光书签率**、互动率、赛道归因、北京时间最佳发布时段，并自动输出可执行策略建议 |
+| **📡 热点选题雷达 v4.0 + AI 选题简报** | 聚合 27 路公开一手源（含 X 对标爆款监控 `x-watchlist` 与 `x-trends`、GitHub Trending、HN/Show HN、HuggingFace、AIHOT 等），内置 **Horizon 模式 AI 选题编辑部**（`npm run topic-briefing`）：自动深挖 HN 网友评论、GitHub README 与 X 原文互动，按「可见成品 + 省赚落点」做 0–10 分筛选与每日简报归档 |
+| **📊 账号数据复盘（离线 CSV + X 实时同步）** | 支持 **100% 离线解析** X Premium 官方 CSV，并新增免登录 **FxTwitter v2 实时指标同步**（`npm run sync-x-live`），一键拉取主页 X Article 与推文实时浏览/点赞/收藏/收藏点赞比并安全回填 `xUrl`（与 CSV 严格隔离不重复统计） |
 | **🎨 封面与表格渲染器** | 基于母版或 AI 无字底图，通过本机 Chrome Headless 输出零错字、进度条像素级精准的 **2000×800（5:2）封面图**；自动将正文 Markdown 表格转成高清暗色 PNG 卡片图 |
 | **🛡️ 质量与风格双轨规则库** | 集成开源 `de-ai-writing` 四维检测细则 + 可定制个人口吻档案 `VOICE_PROFILE.md` + 实测证据门禁 `article_blueprint.md` |
 
@@ -88,8 +88,14 @@ npm run workbench
 ### 常用 CLI 命令
 
 ```bash
-# 抓取最新 7 路热点选题并打分
+# 抓取最新 27 路热点选题并打分
 npm run fetch-topics
+
+# 生成 Horizon 模式每日 AI 选题简报（深挖 HN 评论 / GitHub / X 互动 + 0-10 分筛选）
+npm run topic-briefing
+
+# 免登录同步自己主页 X Article / 推文实时浏览、点赞与收藏，并安全回填 xUrl
+npm run sync-x-live
 
 # 初始化当日标准化目录 posts/YYYY-MM-DD_短选题名/
 npm run new-post -- --title "短选题名" --category "ai-lab" --source "https://..."

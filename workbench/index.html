@@ -3,404 +3,308 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#07090F" />
-<title>𝕏 90-Day Studio · 日更总工作台 (@Jinshen0716)</title>
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#0B0D11" id="metaThemeColor" />
+<title>HushAI Studio · 个人 X 创作工作台</title>
+<script>try{var m=localStorage.getItem('x90.workbench.colorMode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m;}catch(e){}</script>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
 <div class="app">
 
-  <!-- ================= Left navigation rail ================= -->
-  <aside class="rail" aria-label="主导航">
+  <!-- ================= Fixed Left Sidebar (216px Desktop / Bottom Nav Mobile) ================= -->
+  <aside class="sidebar" aria-label="主导航">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">𝕏</div>
-      <div class="brand-text">
-        <div class="brand-title">𝕏 · 90-Day Studio</div>
-        <div class="brand-sub">90天手搓公开实验</div>
-      </div>
+      <div class="brand-name">HushAI Studio</div>
     </div>
 
-    <nav class="nav">
-      <div class="nav-label">Workspace</div>
-      <button class="nav-item" data-view="shortpost" title="每日短推检测">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        <span class="nav-text">每日短推检测</span><span class="nav-dot"></span>
+    <button class="new-btn" type="button" data-action="open-new-modal">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>新建</span>
+    </button>
+
+    <nav class="nav" id="mainNav">
+      <button class="nav-item active" type="button" data-view="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>今天</span>
       </button>
-      <button class="nav-item" data-view="publish" title="长文发布台">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.1 2.1 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>
-        <span class="nav-text">长文发布台</span><span class="nav-dot"></span>
+      <button class="nav-item" type="button" data-view="topics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>找选题</span>
       </button>
-      <button class="nav-item" data-view="topics" title="热点选题雷达">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 12 18.4 5.6"/></svg>
-        <span class="nav-text">热点选题雷达</span><span class="nav-dot"></span>
+      <button class="nav-item" type="button" data-view="content">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        <span>我的内容</span>
+        <span class="nav-badge" id="navUnlinkedBadge" style="display:none;">0</span>
       </button>
-      <button class="nav-item" data-view="analytics" title="账号数据复盘">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4M11.5 16V8M16 16v-6M20.5 16V5"/></svg>
-        <span class="nav-text">账号数据复盘</span><span class="nav-dot"></span>
+      <button class="nav-item" type="button" data-view="chronicles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>人物传</span>
+        <span class="nav-badge" id="navChroniclesBadge" style="display:none;">0</span>
       </button>
-      <button class="nav-item" data-view="circle" title="互动拉升器">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="6.2" stroke-dasharray="2.5 2.5"/><circle cx="12" cy="12" r="9.6"/><circle cx="18.6" cy="7.2" r="1.3" fill="currentColor"/><circle cx="5.6" cy="16.4" r="1.1" fill="currentColor"/></svg>
-        <span class="nav-text">互动拉升器</span><span class="nav-dot"></span>
+      <button class="nav-item" type="button" data-view="neural">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.2 7.3 9.8 10.7M7.2 16.7 9.8 13.3M14.2 10.7 16.8 7.3M14.2 13.3 16.8 16.7"/></svg>
+        <span>神经流水线</span>
+        <span class="nav-badge" id="navNeuralDot" style="display:none;background:rgba(16,185,129,.22);color:#34d399;">●</span>
+      </button>
+      <button class="nav-item" type="button" data-view="ip-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4 2.2 6.8L18 13l-6.8 2.2L9 22l-2.2-6.8L1 13l5.8-2.2Z"/><path d="M18 2v6m-3-3h6m-1 12v4m-2-2h4"/></svg>
+        <span>IP 资产库</span>
+        <span class="nav-badge" id="navIpBrandBadge" style="display:none;">21</span>
+      </button>
+      <button class="nav-item" type="button" data-view="interact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>互动</span>
+      </button>
+      <button class="nav-item" type="button" data-view="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span>数据复盘</span>
       </button>
     </nav>
 
-    <div class="rail-footer">
-      <div class="rail-footer-row">
-        <span class="rail-version">Workspace v2.0</span>
-        <span class="sync-badge" title="互动圈每天首次打开自动更新">每日自动同步</span>
-      </div>
-      <div class="rail-meta" id="railSync">互动圈同步中…</div>
+    <div class="sidebar-bottom">
+      <button class="nav-item" type="button" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>设置</span>
+      </button>
+      <button class="profile-row" type="button" data-action="open-profile-tab" title="查看实时 X 主页与账号体检">
+        <img class="profile-avatar" id="sideAvatar" src="/api/avatar?handle=Jinshen0716" alt="HushAI" />
+        <div class="profile-meta">
+          <div class="profile-name" id="sideName">HushAI</div>
+          <div class="profile-handle" id="sideHandle">@Jinshen0716</div>
+        </div>
+      </button>
     </div>
   </aside>
 
-  <!-- ================= Main column ================= -->
-  <main class="main">
-
-    <!-- Top floating command bar -->
+  <!-- ================= Right Workspace ================= -->
+  <div class="workspace">
+    <!-- Minimalist 60px Topbar -->
     <header class="topbar">
-      <div class="topbar-left">
-        <div class="user-pill">
-          <img class="user-avatar" src="/api/avatar?handle=Jinshen0716" alt="@Jinshen0716" />
-          <span class="user-handle">@Jinshen0716</span>
-          <div class="day-pill" title="90 天公开实验进度">
-            <span class="day-pill-label" id="dayLabel">Day <b>?</b> / 90</span>
-            <div class="day-track"><div class="day-fill" id="dayFill"></div></div>
-          </div>
-        </div>
-        <div class="crumb" id="viewCrumb"></div>
-      </div>
+      <div class="topbar-crumb" id="topbarCrumb"><strong>今天</strong></div>
       <div class="topbar-right">
-        <button class="btn btn-ghost" data-action="circle-refresh" title="重新计算今日互动圈">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
-          <span>刷新今日互动圈</span>
+        <span class="topbar-status" id="topbarStatus">北京时间 --:--</span>
+        <button class="cmdk-btn" type="button" data-action="open-cmdk" title="快捷命令 (⌘K / Ctrl+K)">
+          <span>快捷命令</span>
+          <span class="kbd">⌘K</span>
         </button>
-        <button class="btn btn-primary" data-action="copy-article" title="复制当前（或最新）X 长文富文本正文">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-          <span>一键复制 X 长文</span>
-        </button>
+        <button class="btn btn-xs mobile-settings-btn" type="button" data-action="nav" data-view="settings" aria-label="设置">设置</button>
+        <img class="topbar-avatar" id="topAvatar" src="/api/avatar?handle=Jinshen0716" alt="HushAI" data-action="open-profile-tab" title="账号主页与同步" />
       </div>
     </header>
 
-    <!-- ============ VIEW · 每日短推检测 + 生成 ============ -->
-    <section id="view-shortpost" class="view" aria-label="每日短推检测与生成">
-      <div class="shortpost-grid">
-        <div class="stack">
-          <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2 class="panel-title">发帖前实时体检台<small style="margin-left:8px;color:var(--muted);font-weight:500;">Pre-Flight Auditor</small></h2>
-                <div class="panel-sub">实时检测 X 算法降权风险 · 四维去 AI 味 · X 官方加权字数 · 实测硬指标</div>
-              </div>
-              <div class="row wrap">
-                <button class="btn btn-ghost btn-sm" data-action="sp-split-link" title="把主推里的外链自动抽离到 1 楼自评防降权">抽离外链到 1 楼</button>
-                <button class="btn btn-green btn-sm" data-action="sp-save">保存今日短推</button>
-                <button class="btn btn-primary btn-sm" data-action="sp-copy-main">一键复制主推</button>
-              </div>
-            </div>
-            <div class="panel-body stack" style="gap:12px;">
-              <div class="sp-score-bar" id="spScoreBar">
-                <div class="sp-ring" id="spScoreRing"><span id="spScoreNum">—</span><small id="spScoreGrade">待检</small></div>
-                <div class="sp-subscores" id="spSubScores">
-                  <div class="sp-metric"><span>X 合规防降权</span><strong id="spSubComp">—</strong></div>
-                  <div class="sp-metric"><span>四维去 AI 味</span><strong id="spSubDeai">—</strong></div>
-                  <div class="sp-metric"><span>手机端呼吸感</span><strong id="spSubRead">—</strong></div>
-                  <div class="sp-metric"><span>钩子与硬指标</span><strong id="spSubHook">—</strong></div>
-                </div>
-              </div>
+    <main class="stage">
+      <!-- 1. 今天 (Today Home) -->
+      <section id="view-today" class="view active" aria-label="今天">
+        <div id="todayMount"></div>
+      </section>
 
-              <div>
-                <div class="row between" style="margin-bottom:6px;">
-                  <span class="small muted">主推文正文（直接编辑即时重新打分）</span>
-                  <span class="char-count" id="spCharCount">X 加权 0 / 280</span>
-                </div>
-                <textarea id="spMainText" rows="9" placeholder="把你要发的短推文粘在这里，或从右侧一键生成测评短贴…"></textarea>
-              </div>
+      <!-- 2. 找选题 (Topics) -->
+      <section id="view-topics" class="view" aria-label="找选题">
+        <div id="topicsMount"></div>
+      </section>
 
-              <div>
-                <div class="row between" style="margin-bottom:6px;">
-                  <span class="small muted">1 楼自评 / 补充链接区（放 GitHub 或原帖链接防主推降权）</span>
-                  <button class="btn btn-ghost btn-sm" data-action="sp-copy-reply">复制 1 楼自评</button>
-                </div>
-                <textarea id="spReplyText" rows="3" placeholder="放开源链接、音频实测说明或互动引导…"></textarea>
-              </div>
+      <!-- 3. 我的内容 (Unified Library + Short Editor + Long Article 3-Tab) -->
+      <section id="view-content" class="view" aria-label="我的内容">
+        <div id="contentMount"></div>
+      </section>
 
-              <div id="spThreadBox" style="display:none;" class="stack">
-                <div class="row between">
-                  <span class="small muted">Thread 后续楼层（2/3、3/3）</span>
-                </div>
-                <div id="spThreadList" class="stack"></div>
-              </div>
+      <!-- 3.5 X 的人物传 (Multi-Episode Series Studio: 1 -> 100 Creators) -->
+      <section id="view-chronicles" class="view" aria-label="人物传">
+        <div id="chroniclesMount"></div>
+      </section>
 
-              <div class="sp-diag-grid">
-                <div class="sp-diag-box">
-                  <div class="sp-diag-head">⚠️ 风险与 AI 味诊断</div>
-                  <div id="spIssues" class="sp-diag-list"><div class="muted small">输入内容后实时显示诊断结果</div></div>
-                </div>
-                <div class="sp-diag-box">
-                  <div class="sp-diag-head">✅ 已通过亮点</div>
-                  <div id="spHighlights" class="sp-diag-list"><div class="muted small">等待检测…</div></div>
-                </div>
-              </div>
-            </div>
-          </div>
+      <!-- 3.8 神经自动化流水线 (Executable Local Automation Neural Graph) -->
+      <section id="view-neural" class="view" aria-label="神经流水线">
+        <div id="neuralMount"></div>
+      </section>
 
-          <div class="panel">
-            <div class="panel-head">
-              <h2 class="panel-title">已归档每日短推</h2>
-              <span class="badge" id="spHistoryCount">0 条</span>
-            </div>
-            <div class="panel-body">
-              <div id="spHistoryList" class="sp-history-list"><div class="muted small">暂无已保存短推</div></div>
-            </div>
-          </div>
+      <section id="view-ip-brand" class="view" aria-label="IP 资产库">
+        <div id="ipBrandMount"></div>
+      </section>
+
+      <!-- 4. 互动 (Interaction Circle + Peers) -->
+      <section id="view-interact" class="view" aria-label="互动">
+        <div id="interactMount"></div>
+      </section>
+
+      <!-- 5. 数据复盘 (Analytics + Profile & Bio) -->
+      <section id="view-analytics" class="view" aria-label="数据复盘">
+        <div id="analyticsMount"></div>
+      </section>
+
+      <!-- 6. 设置 (Theme + AI Engine + Rules) -->
+      <section id="view-settings" class="view" aria-label="设置">
+        <div id="settingsMount"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ================= Modals ================= -->
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+  <!-- Modal: 新建内容 -->
+  <div class="modal-card" id="modalNewContent" role="dialog" aria-modal="true" aria-labelledby="modalNewTitle" style="display:none;padding:24px;">
+    <div class="row between" style="margin-bottom:16px;">
+      <h3 class="card-title" id="modalNewTitle">新建内容</h3>
+      <button class="icon-btn" type="button" data-action="modal-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="stack" style="gap:12px;">
+      <button class="topic-row" type="button" data-action="create-short-now" style="text-align:start;width:100%;">
+        <div class="row between">
+          <strong style="font-size:15px;">写一条短帖</strong>
+          <span class="tag">随时发 · 280 字内</span>
         </div>
+        <div class="small muted" style="margin-top:4px;">进入单屏短帖编辑器，边写边做外链、字数和 AI 味发布前检查。</div>
+      </button>
 
-        <aside class="stack">
-          <div class="panel">
-            <div class="panel-head">
-              <h2 class="panel-title">每日测评短贴生成器</h2>
-              <span class="badge badge-cobalt">自动过检</span>
-            </div>
-            <div class="panel-body stack" style="gap:10px;">
-              <div>
-                <label class="small muted" for="spRefUrl">参考推文 / GitHub 链接（可选，点解析自动抓取）</label>
-                <div class="row" style="margin-top:6px;">
-                  <input type="text" id="spRefUrl" placeholder="https://x.com/... 或 https://github.com/..." />
-                  <button class="btn btn-ghost btn-sm" data-action="sp-inspect">解析</button>
-                </div>
-                <div id="spRefPreview" class="sp-ref-preview" style="display:none;"></div>
-              </div>
-              <div>
-                <label class="small muted" for="spTopic">测评对象名称</label>
-                <input type="text" id="spTopic" placeholder="例如：VoiceStudio (12.7万星本地配音)" style="margin-top:4px;" />
-              </div>
-              <div>
-                <label class="small muted" for="spVerdict">一句话真实总评</label>
-                <input type="text" id="spVerdict" placeholder="例如：本地免费能打，但中文默认引擎有明显短板" style="margin-top:4px;" />
-              </div>
-              <div>
-                <label class="small muted" for="spMetrics">实测硬指标（每行 1 条，如显存/耗时/中文表现）</label>
-                <textarea id="spMetrics" rows="4" placeholder="Apple M2 16GB 实测峰值内存 4.2GB&#10;多音字 8/10 准确，儿化音偏书面&#10;180字长段后半段音色稳定" style="margin-top:4px;"></textarea>
-              </div>
-              <div>
-                <label class="small muted" for="spPitfalls">避坑 / 劝退点（每行 1 条）</label>
-                <textarea id="spPitfalls" rows="3" placeholder="默认 OmniVoice 模型是 CC-BY-NC 非商用&#10;8GB 内存设备跑 PyTorch 版会卡顿，建议切 GGUF Q4" style="margin-top:4px;"></textarea>
-              </div>
-              <button class="btn btn-primary" data-action="sp-generate">⚡ 生成 4 套过检测评短贴</button>
-              <div id="spVariants" class="stack" style="gap:8px;margin-top:4px;"></div>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- ============ VIEW · 互动拉升器 ============ -->
-    <section id="view-circle" class="view" aria-label="互动拉升器">
-      <div class="circle-grid">
-
-        <!-- Hero canvas card -->
-        <div class="panel hero-card">
-          <div class="hero-head">
-            <h1 class="hero-title">每日互动圈<small>Interaction Circle</small></h1>
-            <div class="hero-badges">
-              <span class="badge badge-gold" id="badgeInner">内圈 Top 7</span>
-              <span class="badge badge-green badge-dot" id="badgeNew">今日新面孔 +0</span>
-              <span class="badge" id="badgeDate">每日自动更新 · —</span>
-            </div>
-          </div>
-
-          <div class="circle-stage theme-cobalt" id="circleStage">
-            <canvas id="circleCanvas" role="img" aria-label="每日互动圈可视化"></canvas>
-            <div class="stage-legend" id="stageLegend"></div>
-            <div class="stage-hint">悬停查看 · 点击锁定 / 置顶</div>
-            <div class="circle-tooltip" id="circleTooltip" role="tooltip"></div>
-            <div class="stage-loading" id="stageLoading">正在载入今日互动圈…</div>
-          </div>
-
-          <div class="hero-foot">
-            <div class="seg" id="themeSeg" role="tablist" aria-label="互动圈风格">
-              <button data-theme="cobalt" role="tab">Cobalt Studio</button>
-              <button data-theme="space" role="tab">Deep Space</button>
-              <button data-theme="editorial" role="tab">Editorial Light</button>
-            </div>
-            <div class="row">
-              <span class="muted small" id="circleStats"></span>
-              <button class="btn" data-action="circle-export" title="下载并保存到 data/circle/exports/">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-                <span>导出 2000×2000 高清 PNG</span>
-              </button>
-            </div>
-          </div>
+      <button class="topic-row" type="button" data-action="create-chronicle-now" style="text-align:start;width:100%;">
+        <div class="row between">
+          <strong style="font-size:15px;">新建一期《X 的人物传》</strong>
+          <span class="tag blue">100 位图鉴 · 活态 HTML + 长文</span>
         </div>
+        <div class="small muted" style="margin-top:4px;">输入 @handle，自动分配期号、生成 profile.json、活态交互页与 Gemini 封面提示词。</div>
+      </button>
 
-        <!-- Right bento inspector -->
-        <aside class="inspector">
-          <div class="panel">
-            <div class="panel-head">
-              <h2 class="panel-title">互动拉升文案生成器</h2>
-              <span class="badge badge-cobalt">Companion</span>
-            </div>
-            <div class="panel-body hook-box">
-              <div class="tabs" id="hookTabs" style="margin-bottom:10px"></div>
-              <textarea id="hookText" rows="7" placeholder="今日互动圈文案加载中…" spellcheck="false"></textarea>
-              <div class="row between" style="margin-top:8px">
-                <span class="counter" id="hookCount"><b>0</b> / 280</span>
-                <div class="row" style="gap:6px">
-                  <button class="btn btn-sm btn-ghost" data-action="hook-reset" title="恢复为自动生成文案">重置</button>
-                  <button class="btn btn-sm" data-action="hook-copy">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-                    <span>一键复制</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <h2 class="panel-title">今日飙升榜</h2>
-              <button class="btn btn-xs" data-action="toggle-import" aria-expanded="false" aria-controls="importPanel">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                <span>导入/增补互动名单</span>
-              </button>
-            </div>
-            <div class="panel-body">
-              <div class="mover-list" id="moverList">
-                <div class="skeleton" style="height:40px"></div>
-                <div class="skeleton" style="height:40px;margin-top:6px"></div>
-                <div class="skeleton" style="height:40px;margin-top:6px"></div>
-              </div>
-              <div class="import-panel" id="importPanel">
-                <textarea id="importText" placeholder="粘贴 @handles（空格/换行分隔）、X 评论区复制的回复，或 NekoCircle 导出的名单…" spellcheck="false"></textarea>
-                <div class="radio-row">
-                  <label><input type="radio" name="importMode" value="merge" checked /> 合并增补（推荐）</label>
-                  <label><input type="radio" name="importMode" value="replace" /> 覆盖重建</label>
-                </div>
-                <div class="row between">
-                  <a class="small" href="https://circle.catsuki.cc" target="_blank" rel="noopener">↗ NekoCircle 互动圈</a>
-                  <button class="btn btn-sm btn-primary" data-action="import-submit">导入并重算</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <h2 class="panel-title">当前 X 长文 5:2 封面速览</h2>
-            </div>
-            <div class="panel-body">
-              <button class="cover-peek" id="coverPeek" data-action="cover-jump" title="跳转到长文发布台">
-                <span class="cover-empty">加载中…</span>
-              </button>
-              <div class="cover-title" id="coverTitle"></div>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- ============ VIEW · 长文发布台 ============ -->
-    <section id="view-publish" class="view" aria-label="长文发布台">
-      <div class="stack">
-        <div class="panel panel-pad">
-          <div class="row between" style="margin-bottom:12px">
-            <div style="min-width:0">
-              <h2 class="panel-title">每日产物</h2>
-              <div class="panel-sub">posts/YYYY-MM-DD_选题名 · 点卡片切换</div>
-            </div>
-            <button class="btn btn-sm" data-action="new-post">+ 新建</button>
-          </div>
-          <div class="post-rail" id="postList">
-            <div class="skeleton" style="flex:0 0 248px;height:62px"></div>
-            <div class="skeleton" style="flex:0 0 248px;height:62px"></div>
-          </div>
+      <div class="card" style="padding:18px;background:var(--input);">
+        <div class="row between" style="margin-bottom:12px;">
+          <strong style="font-size:15px;">新建一篇 X 长文</strong>
+          <span class="tag blue">90 天实验 · 单页闭环</span>
         </div>
-        <div id="publishWorkspace" class="stack">
-          <div class="panel"><div class="empty">加载中…</div></div>
+        <div class="stack" style="gap:10px;">
+          <div>
+            <label class="field-label" for="npTitle">简短选题名（建议 6–14 字）</label>
+            <input type="text" id="npTitle" placeholder="例如：实测某开源 AI 工具" />
+          </div>
+          <div>
+            <label class="field-label" for="npCategory">内容方向</label>
+            <select id="npCategory">
+              <option value="ai-lab">AI 工具 / 模型真机实测</option>
+              <option value="workflow">多 Agent / 开源工作流</option>
+              <option value="growth">X 增长 / 真实数据复盘</option>
+              <option value="tech-review">避坑 / 对比清单</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="npSource">参考项目或推文链接（可选）</label>
+            <input type="text" id="npSource" placeholder="https://github.com/... 或 https://x.com/..." />
+          </div>
+          <div class="row" style="justify-content:flex-end;margin-top:4px;">
+            <button class="btn" type="button" data-action="modal-close">取消</button>
+            <button class="btn btn-primary" type="button" data-action="np-submit">创建并开始写作</button>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- ============ VIEW · 热点选题雷达 ============ -->
-    <section id="view-topics" class="view" aria-label="热点选题雷达">
-      <div class="topics-grid">
-        <div class="panel">
-          <div class="panel-head bordered" style="flex-wrap:wrap">
-            <div style="min-width:0">
-              <h2 class="panel-title">实时热点选题榜</h2>
-              <div class="panel-sub">按 可手搓实测 × 热度 × 人设契合 打分排序</div>
-            </div>
-            <button class="btn btn-primary" data-action="topics-refresh">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.4-6.4L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>
-              <span>立即全网抓取</span>
-            </button>
-          </div>
-          <div class="panel-body">
-            <div class="muted small" id="topicStatus"></div>
-            <div class="source-chips" id="sourceChips"></div>
-            <div class="topic-list" id="topicList" style="margin-top:14px">
-              <div class="skeleton" style="height:120px"></div>
-              <div class="skeleton" style="height:120px"></div>
-            </div>
-          </div>
+  <!-- Modal: 新建人物传 -->
+  <div class="modal-card" id="modalNewChronicle" role="dialog" aria-modal="true" aria-labelledby="modalNewChronicleTitle" style="display:none;padding:24px;max-width:540px;">
+    <div class="row between" style="margin-bottom:14px;">
+      <h3 class="card-title" id="modalNewChronicleTitle">新建人物传</h3>
+      <button class="icon-btn" type="button" data-action="modal-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="stack" style="gap:10px;">
+      <div class="ch-form-2col">
+        <div>
+          <label class="field-label" for="chNewHandle">X Handle（必填，不含 @）</label>
+          <input type="text" id="chNewHandle" placeholder="例如：karpathy" />
         </div>
-
-        <aside class="stack">
-          <div class="panel">
-            <div class="panel-head"><h2 class="panel-title">人工灵感投喂</h2><span class="badge">BlueV / X榜单</span></div>
-            <div class="panel-body">
-              <div class="stack" style="gap:8px">
-                <input type="text" id="manualTitle" placeholder="选题标题或关键词" />
-                <input type="text" id="manualUrl" placeholder="推文 / 网站链接 https://..." />
-                <input type="text" id="manualNote" placeholder="备注：别人怎么写 / 打算怎么实测" />
-                <button class="btn btn-green" data-action="manual-add">加入雷达并重新打分</button>
-              </div>
-            </div>
-          </div>
-          <div class="panel">
-            <div class="panel-head"><h2 class="panel-title">@xiping_ai 推荐 12 大热点站</h2></div>
-            <div class="panel-body"><div class="site-list" id="xipingSites"></div></div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- ============ VIEW · 账号数据复盘 ============ -->
-    <section id="view-analytics" class="view" aria-label="账号数据复盘">
-      <div class="stack">
-        <div class="panel panel-pad">
-          <div class="row between wrap" style="margin-bottom:12px">
-            <div style="min-width:0">
-              <h2 class="panel-title">导入官方 X Analytics CSV</h2>
-              <div class="panel-sub">X Premium 后台 → Analytics → Content → Export CSV</div>
-            </div>
-            <span class="badge badge-green badge-dot">100% 合规 · 零爬虫零封号</span>
-          </div>
-          <label class="dropzone" id="csvDropzone" for="csvFileInput">
-            <span class="dropzone-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-            </span>
-            <span>
-              <strong>点击选择或拖拽官方导出的 CSV 文件到这里</strong>
-              <span class="muted small" style="display:block">自动关联 posts/*/meta.json 做选题归因，生成书签率 / 时段 / 赛道诊断</span>
-            </span>
-            <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden />
-          </label>
-        </div>
-        <div id="analyticsContent" class="stack">
-          <div class="skeleton" style="height:90px"></div>
+        <div>
+          <label class="field-label" for="chNewName">人物展示名</label>
+          <input type="text" id="chNewName" placeholder="例如：Andrej Karpathy" />
         </div>
       </div>
-    </section>
+      <div class="ch-form-2col">
+        <div>
+          <label class="field-label" for="chNewQuadrant">所属四象限</label>
+          <select id="chNewQuadrant">
+            <option value="ai-oss-builder">AI × 开源 Builder</option>
+            <option value="indie-hacker">独立开发者</option>
+            <option value="ai-researcher">AI 研究与思想者</option>
+            <option value="creator-growth">X 增长与内容创作者</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="chNewJoinedYm">入驻 X 年月 (YYYY-MM)</label>
+          <input type="text" id="chNewJoinedYm" placeholder="2014-05" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="chNewMainTitle">封面书法主标（4–6 纯汉字）</label>
+        <input type="text" id="chNewMainTitle" placeholder="例如：重塑代码范式" />
+      </div>
+      <div>
+        <label class="field-label" for="chNewSubZh">封面底部单行副标（≤24 字）</label>
+        <input type="text" id="chNewSubZh" placeholder="例如：从 OpenAI 到独立教学 · 用硬核开源定义 AI 时代" />
+      </div>
+      <div class="ch-form-2col">
+        <div>
+          <label class="field-label" for="chNewGithub">GitHub 链接（可选）</label>
+          <input type="text" id="chNewGithub" placeholder="https://github.com/..." />
+        </div>
+        <div>
+          <label class="field-label" for="chNewSite">个人官网（可选）</label>
+          <input type="text" id="chNewSite" placeholder="https://..." />
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:8px;gap:8px;">
+        <button class="btn" type="button" data-action="modal-close">取消</button>
+        <button class="btn btn-primary" type="button" data-ch-action="submit-create">创建并生成活态页</button>
+      </div>
+    </div>
+  </div>
 
-  </main>
+  <!-- Modal: ⌘K Command Palette -->
+  <div class="modal-card" id="modalCmdK" role="dialog" aria-modal="true" aria-label="快捷命令" style="display:none;">
+    <div class="cmdk-head">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="cmdkInput" placeholder="输入页面名称或操作（如：今天、找选题、写短帖、切换深浅主题）…" autocomplete="off" />
+      <span class="kbd">ESC</span>
+    </div>
+    <div class="cmdk-list" id="cmdkList" role="listbox"></div>
+  </div>
+
+  <!-- Modal: 未保存修改离开确认 (V4-13) -->
+  <div class="modal-card" id="modalUnsavedGuard" role="dialog" aria-modal="true" aria-labelledby="modalUnsavedTitle" style="display:none;padding:24px;">
+    <div class="row between" style="margin-bottom:12px;">
+      <h3 class="card-title" id="modalUnsavedTitle">当前有未保存的修改</h3>
+      <button class="icon-btn" type="button" data-action="unsaved-stay" aria-label="关闭">✕</button>
+    </div>
+    <p class="small muted" id="modalUnsavedDesc" style="margin:0 0 18px;line-height:1.65;">
+      你的编辑已自动暂存到本机浏览器缓冲。你可以先保存到磁盘再离开，或直接放弃本次修改。
+    </p>
+    <div class="row wrap" style="justify-content:flex-end;gap:8px;">
+      <button class="btn" type="button" data-action="unsaved-stay">继续编辑</button>
+      <button class="btn btn-muted" type="button" data-action="unsaved-discard">放弃修改</button>
+      <button class="btn btn-primary" type="button" data-action="unsaved-save-leave">保存并离开</button>
+    </div>
+  </div>
+
+  <!-- Modal: 手动复制回退 (V4-12) -->
+  <div class="modal-card" id="modalManualCopy" role="dialog" aria-modal="true" aria-labelledby="modalManualCopyTitle" style="display:none;padding:24px;">
+    <div class="row between" style="margin-bottom:10px;">
+      <h3 class="card-title" id="modalManualCopyTitle">自动复制被浏览器拦截</h3>
+      <button class="icon-btn" type="button" data-action="modal-close" aria-label="关闭">✕</button>
+    </div>
+    <p class="small muted" style="margin:0 0 12px;">请全选下方内容后手动按 <strong>⌘C / Ctrl+C</strong> 复制（未标记为已复制）：</p>
+    <textarea id="manualCopyBox" rows="8" readonly style="font-family:var(--mono);font-size:12.5px;"></textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:12px;">
+      <button class="btn btn-primary" type="button" data-action="modal-close">知道了</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
+<script src="/static/x_text.js"></script>
+<script src="/static/motion_engine.js"></script>
 <script src="/static/circle_canvas.js"></script>
+<script src="/static/chronicles.js"></script>
+<script src="/static/neural.js"></script>
+<script src="/static/ip_brand.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>
