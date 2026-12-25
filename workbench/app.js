@@ -2286,6 +2286,12 @@
                 '<span>' + esc(readinessMsg) + '</span>' +
               '</div>' +
 
+              '<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--input);border:1px solid var(--line);">' +
+                '<div class="xs" style="font-weight:700;margin-bottom:6px;color:var(--text-1);">⚡ 后台自动存草稿（ego-browser · 不抢鼠标）</div>' +
+                '<div class="xs muted" style="line-height:1.45;margin-bottom:8px;">一键复制带封面与插图顺序的后台存草稿指令（严禁点发布，存完草稿等你人工点发布）。</div>' +
+                '<button class="btn btn-sm btn-full" type="button" data-action="pub-copy-ego-draft">复制 ego-browser 后台存草稿指令</button>' +
+              '</div>' +
+
               '<div class="pub-steps">' +
                 '<div><div class="pub-step-head"><span class="pub-step-label"><span class="pub-step-num">01</span>配套短帖（无外链）</span>' + stepStatus('teaser', 'pub-copy-teaser') + '</div>' + stepBtn('teaser', '复制配套短帖', 'pub-copy-teaser') + '</div>' +
                 '<div><div class="pub-step-head"><span class="pub-step-label"><span class="pub-step-num">02</span>长文标题</span>' + stepStatus('title', 'pub-copy-title') + '</div>' + stepBtn('title', '复制长文标题', 'pub-copy-title') + '</div>' +
@@ -2309,6 +2315,7 @@
                     '<input type="text" id="pubXUrlIn" value="' + esc(m.xUrl || '') + '" placeholder="粘贴发布后的 X 帖子链接" />' +
                     '<label class="row xs muted" style="cursor:pointer;"><input type="checkbox" id="pubTriggerGolden" checked style="width:auto;" /> 刚刚发布，提醒我回评 1 小时</label>' +
                     '<button class="btn ' + (nextStep === 'done' ? 'btn-primary' : '') + ' btn-full" type="button" data-action="pub-save-xurl">保存发布记录</button>' +
+                    '<button class="btn btn-sm btn-full" type="button" data-action="pub-auto-backfill"' + (state.art.autoBackfillBusy ? ' disabled' : '') + ' style="margin-top:6px;">' + (state.art.autoBackfillBusy ? '免登录拉取中…' : '⚡ 我已发布 · 免登录自动回填链接') + '</button>' +
                     (state.art.draftReply ? '<button class="btn btn-text btn-xs" type="button" data-action="pub-copy-reply" style="align-self:flex-start;padding:0;margin-top:2px;">复制第一条回复（含仓库链接）</button>' : '') +
                   '</div>' +
                 '</div>' +
@@ -2417,9 +2424,21 @@
           '<button class="btn btn-sm" type="button" data-action="dy-render-master"' + (dy.loading ? ' disabled' : '') + '>4. 串行渲染 + 母带归档</button>' +
           '<button class="btn btn-sm" type="button" data-action="dy-dry-run"' + (dy.loading ? ' disabled' : '') + '>5. 抖音预检 (Dry-Run)</button>' +
           '<button class="btn btn-sm" type="button" data-action="dy-publish-confirm"' + (dy.loading ? ' disabled' : '') + ' style="border-color:var(--accent);color:var(--accent);">6. 确认定时上传抖音</button>' +
+          '<button class="btn btn-sm" type="button" data-action="dy-copy-ego-draft" style="border-color:var(--link);color:var(--link);">🤖 复制抖音 ego 后台存草稿指令</button>' +
         '</div>' +
         (st?.pending?.length
-          ? '<div class="xs faint" style="margin-bottom:8px;">当前待发布归档：' + st.pending.map((p) => esc(p.episode || p.name)).join(' · ') + '</div>'
+          ? '<div class="row wrap xs faint" style="gap:6px;margin-bottom:10px;align-items:center;"><span>待发布归档一键存草稿：</span>' +
+              st.pending
+                .map(
+                  (p) =>
+                    '<button type="button" class="btn btn-xs" data-action="dy-copy-ego-draft" data-episode="' +
+                    esc(p.episode || p.name) +
+                    '">' +
+                    esc(p.episode || p.name) +
+                    ' 存草稿指令</button>'
+                )
+                .join('') +
+            '</div>'
           : '') +
         (dy.log
           ? '<pre class="xs mono" style="margin:0;padding:12px;border-radius:10px;background:var(--input);border:1px solid var(--line-soft);max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;">' + esc(dy.log) + '</pre>'
@@ -4163,6 +4182,23 @@
           }
           break;
         }
+        case 'dy-copy-ego-draft': {
+          const ep = el.dataset.episode || ($('#dyEpisodeIn')?.value || '').trim();
+          const postId = el.dataset.episode ? '' : (state.art?.id || '');
+          const res = await api('/api/ego/douyin-draft-prompt', {
+            method: 'POST',
+            body: { episode: ep, postId },
+          });
+          if (res?.douyinDraftPrompt) {
+            const warnNote = res.complianceWarnings?.length ? '（已附合规提醒，请人工复核画面）' : '';
+            await copyText(
+              res.douyinDraftPrompt,
+              '已复制抖音后台存草稿指令（' + (res.id || ep) + ' · 自动合规清洗 + 强制勾 AI 声明 + 只存草稿不发布）' + warnNote,
+              el
+            );
+          }
+          break;
+        }
         case 'dy-publish-confirm': {
           const ep = ($('#dyEpisodeIn')?.value || '').trim();
           const sched = ($('#dyScheduleIn')?.value || '').trim();
@@ -4544,6 +4580,45 @@
           if (state.art.dirty) await saveActiveArticleContent({ silent: true });
           const syncedReply = state.art.detail?.meta?.selfReply || state.art.detail?.meta?.replyText || state.art.draftReply;
           await copyText(syncedReply, '第一条回复已复制', el);
+          break;
+        }
+        case 'pub-copy-ego-draft': {
+          if (state.art.dirty) await saveActiveArticleContent({ silent: true });
+          const res = await api('/api/ego/draft-prompt', {
+            method: 'POST',
+            body: { postId: state.art.id },
+          });
+          if (res?.xArticlePrompt) {
+            await copyText(
+              res.xArticlePrompt,
+              res.env?.readyForBackgroundDraft
+                ? '已复制 ego-browser 后台存草稿指令（含封面+配图顺序，只存草稿不发布）'
+                : '已复制指令（检测到本机尚未装 ego lite，可先装 lite.ego.app + npx skills add citrolabs/ego-lite）',
+              el
+            );
+          }
+          break;
+        }
+        case 'pub-auto-backfill': {
+          if (state.art.autoBackfillBusy) break;
+          state.art.autoBackfillBusy = true;
+          renderArticleDetail();
+          try {
+            const res = await api('/api/ego/post-publish', {
+              method: 'POST',
+              body: { postId: state.art.id },
+            });
+            const bfCount = (res?.backfilledPosts || []).length;
+            toast(
+              bfCount > 0
+                ? '已自动回填 ' + bfCount + ' 篇 X 链接' + (res.goldenHourActivated ? '，黄金 1 小时回评提醒已开启！' : '')
+                : '实时同步完成（' + (res?.summary?.articleCount || 0) + ' 篇长文，未发现新增待回填链接）'
+            );
+            await openArticle(state.art.id, 'publish', { skipGuard: true, replaceHistory: true });
+          } finally {
+            state.art.autoBackfillBusy = false;
+            renderArticleDetail();
+          }
           break;
         }
         case 'pub-save-xurl': {

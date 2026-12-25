@@ -1,6 +1,6 @@
 {
   "name": "x-creator-studio",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "type": "module",
   "license": "MIT",
   "author": "Hush-Ai (@Jinshen0716)",
@@ -24,10 +24,14 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "test": "node --test tests/radar/radar.test.mjs tests/radar/briefing.test.mjs tests/reply_copilot.test.mjs tests/reply_rsi.test.mjs tests/deai_rsi.test.mjs tests/rsi_golden/rsi_golden.test.mjs tests/fxtwitter.test.mjs",
+    "test": "node --test tests/radar/radar.test.mjs tests/radar/briefing.test.mjs tests/reply_copilot.test.mjs tests/reply_rsi.test.mjs tests/deai_rsi.test.mjs tests/rsi_golden/rsi_golden.test.mjs tests/fxtwitter.test.mjs tests/ego_workflow.test.mjs",
     "workbench": "node workbench/server.mjs",
     "fetch-topics": "node scripts/fetch_topics.mjs",
     "topic-briefing": "node scripts/radar/briefing.mjs",
+    "ego:status": "node scripts/ego_workflow.mjs status",
+    "ego:draft-prompt": "node scripts/ego_workflow.mjs draft-prompt",
+    "ego:douyin-draft": "node scripts/ego_workflow.mjs douyin-draft",
+    "post-publish": "node scripts/ego_workflow.mjs post-publish",
     "fetch-circle": "node scripts/fetch_circle.mjs",
     "audit-post": "node scripts/audit_post.mjs",
     "new-post": "node scripts/new_post.mjs",

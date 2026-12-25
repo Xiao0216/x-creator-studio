@@ -4,6 +4,25 @@
 
 ---
 
+## [v2.5.1] - 2026-12-25
+
+### 新增功能（`ego-browser` 后台草稿自动化工作流 · X Article + 抖音双端）
+- **新增 `scripts/ego_workflow.mjs`（CLI：`npm run ego:status` / `ego:draft` / `ego:douyin-draft` / `ego:sync`）**
+  - **四层分工与安全护栏**：明确只读拉取（FxTwitter v2）、本地生产（脚本流水线）、后台浏览器半自动（`ego-browser` 独立后台 Space 仅执行「存草稿」）与人工终审发布，严格禁止自动点击发布/发帖/点赞/评论。
+  - **X Article 后台存草稿指令生成（`buildEgoDraftPrompt`）**：自动读取目标文章目录的封面图、内文配图与分段富文本，生成可直接交给 `ego-browser` 执行的后台存草稿指令（含 100 字标题校验与草稿自动保存确认）；发布后支持 `npm run ego:sync` 一键免登录同步线上指标并自动回填 `meta.json`。
+  - **抖音创作者中心后台存草稿 + 4 条合规净化（`sanitizeForDouyin` & `buildDouyinEgoDraftPrompt`）**：
+    - 自动剥离 `@Jinshen0716`、`@handle`、`𝕏`、`发推`/`推文`/`Day N/90` 等跨平台站外标识；清洗抖音敏感词与极限词（如 `赌约→挑战`、`印钞机→单人产品帝国`、`全网最→超实用` 等），严格限制标题 ≤30 字。
+    - 同时支持 **待发视频归档模式（`--episode EP09`）**（自动绑定成片 `.mp4`、9:16 竖封面、16:9 横封面、`publish.json` 简介与话题标签）和 **X 帖子同步模式（`--post posts/<id>`）**（自动优先匹配 `*_douyin.mp4` 并对潜在站外水印给出提醒）。
+    - 强制要求勾选 **「内容由 AI 生成」** 作品声明，并严格止步于 **「存草稿 / 保存草稿」**。
+- **工作台前后端集成（`workbench/server.mjs`、`workbench/app.js`）**
+  - 新增 `GET /api/ego/status`、`POST /api/ego/draft-prompt`、`POST /api/ego/douyin-draft-prompt` 接口。
+  - 发布页 X Article 区新增 `ego-browser` 环境状态指示、一键复制后台存草稿指令与发布后自动同步回填按钮；抖音管线区新增「🤖 复制抖音 ego 后台存草稿指令」及各待发归档的一键存草稿指令按钮。
+- **文档与测试**
+  - 更新 `AGENTS.md` 四层自动化规范与步骤 7 / 8.5。
+  - 新增 `tests/ego_workflow.test.mjs`（4 项单元测试，涵盖 X 草稿指令、抖音 4 条合规净化、EP09 归档解析与环境检测），全套 `npm test` **104/104 通过**。
+
+---
+
 ## [v2.5.0] - 2026-12-24
 
 ### 新增功能（Topic Radar v4.0 + FxTwitter API v2 全量免登录升级）

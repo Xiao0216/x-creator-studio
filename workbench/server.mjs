@@ -22,6 +22,7 @@ import {
 import { createPostFolder } from '../scripts/new_post.mjs';
 import { radar, runTopicRadar, queryTopicsView, applyTopicAction, addManualTopic } from '../scripts/fetch_topics.mjs';
 import { generateTopicBriefing, readLatestBriefing } from '../scripts/radar/briefing.mjs';
+import { buildDouyinEgoDraftPrompt, buildEgoDraftPrompt, checkEgoEnvironment, runPostPublishCloseout } from '../scripts/ego_workflow.mjs';
 import { analyzeAnalyticsCsvs, inspectAnalyticsCsv } from '../scripts/analyze_csv.mjs';
 import { syncLiveXMetrics } from '../scripts/sync_x_live.mjs';
 import { buildPublishBundle } from '../scripts/build_bundle.mjs';
@@ -1333,6 +1334,55 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(304);
         res.end();
       } else sendJson(res, 200, payload);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/ego/status') {
+      sendJson(res, 200, { ok: true, env: checkEgoEnvironment() });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/ego/draft-prompt') {
+      let body = {};
+      try {
+        body = JSON.parse((await readBody(req)) || '{}');
+      } catch {}
+      if (!body.postId) return sendJson(res, 400, { ok: false, error: '缺少 postId' });
+      const result = buildEgoDraftPrompt(String(body.postId), {
+        profileName: String(body.profileName || ''),
+        agent: String(body.agent || 'auto'),
+      });
+      sendJson(res, 200, { ok: true, ...result });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/ego/douyin-draft-prompt') {
+      let body = {};
+      try {
+        body = JSON.parse((await readBody(req)) || '{}');
+      } catch {}
+      const result = buildDouyinEgoDraftPrompt({
+        postId: String(body.postId || ''),
+        episode: String(body.episode || ''),
+        mode: String(body.mode || 'auto'),
+        profileName: String(body.profileName || ''),
+        agent: String(body.agent || 'auto'),
+      });
+      sendJson(res, 200, { ok: true, ...result });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/ego/post-publish') {
+      let body = {};
+      try {
+        body = JSON.parse((await readBody(req)) || '{}');
+      } catch {}
+      const result = await runPostPublishCloseout({
+        handle: String(body.handle || 'Jinshen0716'),
+        postId: String(body.postId || ''),
+        force: body.force !== false,
+      });
+      sendJson(res, 200, result);
       return;
     }
 

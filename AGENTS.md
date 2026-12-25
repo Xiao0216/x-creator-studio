@@ -15,6 +15,12 @@
 3. **免登录读取 X 帖子 / X Article / 串文规范（FxTwitter v2 只读通道）**
    - 遇到 X 帖子、X Article 或串文（Thread）链接时，**优先调用 `scripts/lib/fxtwitter.mjs`**（或直接用自定义 UA `HushAI-Studio/2.0` 请求 `https://api.fxtwitter.com/2/status/<ID>`、`.../2/thread/<ID>`、`.../2/profile/<handle>` 等公开只读接口），**不启动浏览器、不模拟登录、严禁使用 `Mozilla/5.0` UA**（会被上游拦截）。
    - 该通道仅限零登录公开只读获取正文、长文与公开互动数据，严禁用于任何自动互动或登录态抓取。
+4. **电脑与浏览器自动化四层分工规则 & 多账号隔离底线（借鉴 ego lite 实践）**
+   - **第 1 层（命令行 / 本地脚本 / 官方 CLI / 公开只读接口优先）**：凡是 `npm run fetch-topics`、`npm run topic-briefing`、`npm run sync-x-live`、`scripts/lib/fxtwitter.mjs` 等命令行能搞定的，**严禁打开浏览器或桌面界面**。
+   - **第 2 层（公开网页与登录态后台分离）**：查公开网页或调试 `http://127.0.0.1:4310` 用 Agent 内置浏览器即可；凡涉及**登录态网页后台操作**（X 长文存草稿箱、B 站/抖音/小红书/公众号存草稿、Flow/Gemini 网页端），优先调用 **`ego-browser` 在独立后台 Space 执行**（不抢鼠标与前台窗口；通过独立 Profile 把「自动化干活号」与「网银/密码管理器等私密号」物理隔离；在 Codex 中显式使用 `$ego-browser` 避免误触桌面点击）。
+   - **第 3 层（本地桌面客户端兜底）**：仅当任务涉及浏览器以外的桌面客户端或系统操作时，再调用后台桌面驱动 `cua-driver`。
+   - **第 4 层（视觉点击最后手段）**：仅当桌面驱动读不到自绘界面时，才允许退回视觉截图坐标点击。
+   - **不可逆操作永久刹车线**：凡涉及点击「发布」、外发消息/评论、修改权限、删除文件、转账付款等不可逆动作，**一律只存草稿箱并暂停等待人工确认**；人工确认点发布后，只需说「发布了」或执行 `npm run post-publish`，自动拉回新 X 链接回填 `meta.json` 并输出 1 楼自评与一鱼多吃短帖。
 
 ## 每日标准流水线（7 步闭环）
 
@@ -78,7 +84,9 @@
      - 严守 **10 条运营红线**（不刷量互关、主推不带外链、无 AI 残留套话、不用「你觉得呢」空洞钓评论、0–5000 粉死守 AI 搞钱实测主线、**严禁无真实成品的伪实测、严禁正文与短推堆砌程序员黑话**）；
      - 两条帖子间隔 **≥ 2–3 小时**（防作者多样性衰减），优先在北京时间 **10:00–12:00 / 18:00–21:00** 发布，**23:00 后禁发长文**；
      - 发后守好 **黄金 1 小时回评**，后续 7–14 天在工作台用 **「母体长文 · 自引用泵血飞轮」** 持续以 4 种模式为母体长文二次导流。
-   - **人工拍板点 2**：用户检查成品，点击「一键复制引流主推」「一键复制标题」「一键复制 X 长文富文本正文」，按位拖入配图完成发布，并把 X 帖子链接回填 `meta.json`。
+   - **人工拍板点 2（支持 ego-browser 后台存草稿 + 发布后一键自动回填）**：
+     - 传统手工：用户检查成品，点击「一键复制引流主推」「一键复制标题」「一键复制 X 长文富文本正文」，按位拖入配图完成发布；
+     - 提效半自动：运行 `npm run ego:draft-prompt -- posts/YYYY-MM-DD_短选题名`（或在工作台发布页点「复制 ego-browser 后台存草稿指令」），交给 `ego-browser` 在独立后台 Space 自动填入标题、正文、封面与配图并停在「草稿 · 已保存」；人工检查无误后手动点发布，随后点「我已发布 · 自动回填链接」或运行 `npm run post-publish` 自动拉回 X 帖子链接回填 `meta.json` 并解锁次日切片与泵血飞轮。
 
 8. **X 爆款一鱼多吃 → 双模型协作飞书剪辑流 → 抖音（Hush-Ai）定时发布（遵循 `rules/douyin_video_pipeline.md` v2.0）**
    - **双模型分工**：主力为 **Gemini 4 Neon High**（编导、飞书同步、浏览器配乐、剪气口/LUT 调色、本地分镜与母带渲染）；副手为 **Claude Opus 5.5 High**（经 T3 `delegate_task` 走 `antigravity / claude-opus-5-5`，负责 Gate A 去 AI 味审校、Gate B 开头 15–30s 样片评审、Gate C 全片门禁复核、Gate D 飞书全局意见验收，强制 `PASS/FAIL + 时间码清单`）。
@@ -88,7 +96,7 @@
      2. 真人口播预处理 + 浏览器选曲 + Openverse 音效：`npm run dy:color-lut`（参考图生成固定 `.cube` LUT 防漂移）→ `npm run dy:rough-cut`（60fps 剪气口粗剪）→ T3 `preview_*` 浏览器选曲后 `npm run dy:bgm-register` 校验入库 → `npm run dy:sfx` 拉取 Openverse CC0/CC-BY 真实音效；
      3. 本地分镜（路线 A 真人口播×零字幕实测分屏 / 路线 B 瑞士或黑底信息图+REAL小窗 / 路线 C onetake·hyperframes·huashu·lemo 多引擎）先做开头 15–30s 过 Opus Gate B，再扩全片过 `npm run dy:gate`；
      4. 串行渲染 + 侧链闪避 `-16 LUFS / -1.0 dBTP` 母带 + 双封面归档：`npm run dy:render-master -- --episode EP10` → Opus Gate C 复核；飞书审片迭代用 `dy:feishu-pull --if-changed` + `dy:feishu-ack`（可选导出 5 轨剪映草稿加玩梗）；
-     5. 抖音预检与人工拍板定时：`npm run dy:status` → `npm run dy:publish -- --episode EP10 --dry-run` → **人工确认标题（≤30字）、双封面与排期（默认次日 `07:00`，距今 ≥2h）后**执行 `npm run dy:publish -- --episode EP10 --schedule "YYYY-MM-DD 07:00" --confirm`。
+     5. 抖音预检与人工拍板定时：`npm run dy:status` → `npm run dy:publish -- --episode EP10 --dry-run` → **人工确认标题（≤30字）、双封面与排期（默认次日 `07:00`，距今 ≥2h）后**执行 `npm run dy:publish -- --episode EP10 --schedule "YYYY-MM-DD 07:00" --confirm`；也可运行 `npm run ego:douyin-draft -- --episode EP10`（或 `--post posts/<id>`）生成已过 4 条合规清洗与强制勾选「内容由 AI 生成」的 **`ego-browser` 抖音创作者中心后台存草稿指令**（严禁点发布）。
    - **一稿双版铁律（永久生效 · X 版 + 抖音合规版）**：
      - 凡为 **`Hush-Ai`**（及白猫搭档 **`小亿`**，官方 IP 资产见 `assets/ip_hushai/`）制作的宣传片、专栏特效短片或一鱼多吃短视频，**必须由同一套参数化源码（`--platform x|douyin`）同时交付双版本**：**X 版**（`*_x.mp4` / 默认 `*.mp4`，完整保留 `𝕏` 符号、`Hush-Ai @Jinshen0716`、原味 X 术语）与 **抖音合规版**（`*_douyin.mp4`，过下方 4 条合规清洗）；
      - **抖音合规清洗清单（发前必验）**：
